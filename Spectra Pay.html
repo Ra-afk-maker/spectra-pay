@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spectra Pay">
+<meta name="application-name" content="Spectra Pay">
+<meta name="theme-color" content="#00C2FF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#030C10" media="(prefers-color-scheme: dark)">
+<meta name="msapplication-TileColor" content="#030C10">
+<meta name="msapplication-TileImage" content="icons/icon-144.png">
+<meta name="description" content="One platform. 150+ countries. Payments, crypto, trading — built for Africa.">
+
+<!-- PWA Manifest -->
+<link rel="manifest" href="manifest.json">
+
+<!-- Icons -->
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+
+<title>Spectra Pay</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+
+<style>
+/* ══════════════════════════════════════════
+   ANDROID PWA — SPECTRA PAY
+   Full-screen, native Android feel
+   Material You inspired, dark fintech theme
+══════════════════════════════════════════ */
+:root {
+  --bg:         #030C10;
+  --bg2:        #061218;
+  --bg3:        #091820;
+  --surface:    #0E2030;
+  --surface2:   #152B3E;
+  --cyan:       #00C2FF;
+  --cyan-light: #33D9FF;
+  --cyan-dim:   #006A8A;
+  --green:      #00E696;
+  --green-dim:  #00aa55;
+  --red:        #FF5C7A;
+  --text:       #D6F4FF;
+  --text-dim:   #5A9AAF;
+  --border:     rgba(0,194,255,0.15);
+  --r:          16px;
+  /* Android safe areas */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html {
+  height: 100%;
+  background: var(--bg);
+  /* Android overscroll */
+  overscroll-behavior: none;
+}
+
+body {
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  background: var(--bg);
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+  color: var(--text);
+  /* Android font rendering */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  /* Android ripple prevention */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ── ANDROID STATUS BAR OVERLAY ── */
+.android-statusbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: calc(var(--sat) + 28px);
+  background: rgba(3,12,16,0.92);
+  backdrop-filter: blur(10px);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 20px 5px;
+  padding-top: var(--sat);
+}
+.statusbar-time {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  font-family: 'Space Mono', monospace;
+}
+.statusbar-icons {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.sb-icon {
+  font-size: 11px;
+  color: var(--text);
+}
+/* Battery bar */
+.battery {
+  width: 22px; height: 11px;
+  border: 1.5px solid var(--text);
+  border-radius: 3px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 1.5px;
+}
+.battery::after {
+  content: '';
+  position: absolute;
+  right: -4px; top: 50%;
+  transform: translateY(-50%);
+  width: 2px; height: 5px;
+  background: var(--text);
+  border-radius: 0 1px 1px 0;
+}
+.battery-fill {
+  height: 100%;
+  width: 78%;
+  background: var(--green);
+  border-radius: 1px;
+}
+/* Signal bars */
+.signal {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 10px;
+}
+.signal span {
+  width: 2.5px;
+  background: var(--text);
+  border-radius: 1px;
+  display: block;
+}
+
+/* ── APP WRAPPER ── */
+#app {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  padding-top: calc(var(--sat) + 28px);
+  padding-bottom: var(--sab);
+  padding-left: var(--sal);
+  padding-right: var(--sar);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── SCREEN SYSTEM ── */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  opacity: 0;
+  transform: translateX(100%);
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+  will-change: transform;
+}
+.screen.active {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: all;
+}
+.screen.exit-left {
+  transform: translateX(-28%);
+  opacity: 0;
+}
+/* Tab screens slide up from bottom */
+.screen.tab-screen {
+  transform: translateY(8px);
+}
+.screen.tab-screen.active {
+  transform: translateY(0);
+}
+
+/* ── SCROLL AREA ── */
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 0 16px 90px;
+  overscroll-behavior-y: contain;
+}
+.scroll::-webkit-scrollbar { display: none; }
+
+/* ── ANDROID BOTTOM NAV (Material 3) ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: calc(64px + var(--sab));
+  padding-bottom: var(--sab);
+  background: rgba(6, 18, 24, 0.97);
+  backdrop-filter: blur(24px);
+  border-top: 1px solid rgba(0,194,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  z-index: 100;
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 4px 6px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  position: relative;
+  transition: all 0.2s;
+}
+/* Material You active pill */
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  width: 64px; height: 32px;
+  background: rgba(0,194,255,0.12);
+  border-radius: 16px;
+  transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+.nav-icon {
+  font-size: 22px;
+  line-height: 1;
+  position: relative;
+  z-index: 1;
+  transition: transform 0.2s;
+}
+.nav-item.active .nav-icon {
+  filter: drop-shadow(0 0 6px var(--cyan));
+  transform: scale(1.1);
+}
+.nav-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-dim);
+  position: relative;
+  z-index: 1;
+  transition: color 0.2s;
+}
+.nav-item.active .nav-label { color: var(--cyan-light); font-weight: 700; }
+
+/* ── ANDROID TOP APP BAR ── */
+.app-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  flex-shrink: 0;
+  background: var(--bg);
+}
+.app-bar-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+}
+.icon-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; cursor: pointer;
+  /* Android ripple effect */
+  position: relative;
+  overflow: hidden;
+  transition: background 0.15s;
+}
+.icon-btn:active { background: var(--surface2); }
+
+/* Android Ripple */
+@keyframes ripple {
+  to { transform: scale(4); opacity: 0; }
+}
+.ripple-effect {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(0,194,255,0.25);
+  transform: scale(0);
+  animation: ripple 0.5s linear;
+  pointer-events: none;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.card-grad {
+  background: linear-gradient(135deg, #0a2035, #061528);
+  border: 1px solid rgba(0,194,255,0.2);
+  border-radius: var(--r);
+  padding: 18px;
+  margin-bottom: 12px;
+  position: relative;
+  overflow: hidden;
+}
+.card-grad::before {
+  content: '';
+  position: absolute; top: -30px; right: -30px;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,194,255,0.12), transparent 70%);
+}
+
+/* ── SECTION LABEL ── */
+.section-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin: 18px 0 10px;
+}
+
+/* ── BUTTONS ── */
+.btn {
+  width: 100%;
+  padding: 15px;
+  border-radius: 14px;
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  letter-spacing: 0.3px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.1s, box-shadow 0.2s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--cyan), var(--cyan-light));
+  color: #000;
+  box-shadow: 0 6px 20px rgba(0,194,255,0.28);
+}
+.btn-primary:active { box-shadow: 0 2px 8px rgba(0,194,255,0.2); }
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid rgba(255,255,255,0.15) !important;
+}
+.btn-danger {
+  background: rgba(255,92,122,0.12);
+  color: var(--red);
+  border: 1px solid rgba(255,92,122,0.25) !important;
+}
+
+/* ── CHIPS ── */
+.chip {
+  display: inline-flex; align-items: center;
+  padding: 5px 12px; border-radius: 20px;
+  font-size: 11px; font-weight: 700;
+}
+.chip-cyan  { background: rgba(0,194,255,0.12); color: var(--cyan);  border: 1px solid rgba(0,194,255,0.25); }
+.chip-green { background: rgba(0,230,150,0.12); color: var(--green); border: 1px solid rgba(0,230,150,0.3); }
+.chip-red   { background: rgba(255,92,122,0.12); color: var(--red);  border: 1px solid rgba(255,92,122,0.25); }
+.chip-gold  { background: rgba(255,215,0,0.1);   color: #FFD700;     border: 1px solid rgba(255,215,0,0.25); }
+.chip-dim   { background: var(--surface); color: var(--text-dim);    border: 1px solid rgba(255,255,255,0.08); }
+
+/* ── TOGGLE (Material 3) ── */
+.toggle {
+  width: 48px; height: 26px;
+  border-radius: 13px;
+  background: rgba(255,255,255,0.1);
+  border: 2px solid rgba(255,255,255,0.2);
+  position: relative;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+  flex-shrink: 0;
+}
+.toggle.on {
+  background: var(--cyan);
+  border-color: var(--cyan);
+}
+.toggle::after {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.6);
+  top: 2px; left: 2px;
+  transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+.toggle.on::after {
+  background: #fff;
+  transform: translateX(22px);
+}
+
+/* ── PROGRESS BAR ── */
+.progress-track {
+  height: 5px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--cyan), var(--green));
+  transition: width 0.6s ease;
+}
+
+/* ── TRANSACTION ROW ── */
+.tx-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  cursor: pointer;
+}
+.tx-row:last-child { border-bottom: none; }
+.tx-icon {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.tx-name   { font-size: 14px; font-weight: 600; color: var(--text); }
+.tx-sub    { font-size: 11px; color: var(--text-dim); margin-top: 1px; }
+.tx-amount { font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; }
+
+/* ── ROW ITEM ── */
+.row-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.row-item:last-child { border-bottom: none; }
+.row-icon {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp     { from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);} }
+@keyframes pulse      { 0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(0.82);} }
+@keyframes slideUp    { from{transform:translateY(60px);opacity:0;}to{transform:translateY(0);opacity:1;} }
+@keyframes spin       { to{transform:rotate(360deg);} }
+@keyframes shimmer    { 0%{background-position:-200% center;}100%{background-position:200% center;} }
+
+.fade-up   { animation: fadeUp 0.35s ease both; }
+.fade-up-2 { animation: fadeUp 0.35s ease 0.08s both; }
+.fade-up-3 { animation: fadeUp 0.35s ease 0.16s both; }
+.live-dot  { display:inline-block;width:7px;height:7px;background:#ff4444;border-radius:50%;animation:pulse 1.5s infinite; }
+
+/* ── MODALS (Android Bottom Sheet) ── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3,12,16,0.82);
+  backdrop-filter: blur(4px);
+  z-index: 500;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal-backdrop.open { display: flex; }
+.bottom-sheet {
+  background: #091820;
+  border: 1px solid rgba(0,194,255,0.18);
+  border-radius: 24px 24px 0 0;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 0 20px 24px;
+  padding-bottom: calc(24px + var(--sab));
+  animation: slideUp 0.32s cubic-bezier(0.4,0,0.2,1);
+}
+.sheet-handle {
+  width: 36px; height: 4px;
+  background: rgba(255,255,255,0.14);
+  border-radius: 4px;
+  margin: 14px auto 18px;
+}
+.sheet-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 16px;
+}
+
+/* ── INSTALL PROMPT BANNER ── */
+#install-banner {
+  position: fixed;
+  bottom: calc(70px + var(--sab));
+  left: 12px; right: 12px;
+  background: linear-gradient(135deg, #0a2035, #061528);
+  border: 1px solid rgba(0,194,255,0.3);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  z-index: 200;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,194,255,0.1);
+  animation: fadeUp 0.4s ease;
+}
+#install-banner.visible { display: flex; }
+.install-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--cyan), var(--cyan-light));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.install-text { flex: 1; }
+.install-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+.install-sub   { font-size: 11px; color: var(--text-dim); }
+.install-btns  { display: flex; gap: 8px; flex-shrink: 0; }
+.install-btn-yes {
+  background: var(--cyan);
+  color: #000;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.install-btn-no {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* ── OFFLINE BANNER ── */
+#offline-banner {
+  position: fixed;
+  top: calc(var(--sat) + 30px);
+  left: 12px; right: 12px;
+  background: rgba(255,92,122,0.12);
+  border: 1px solid rgba(255,92,122,0.3);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  z-index: 300;
+  font-size: 12px;
+  color: var(--red);
+  font-weight: 600;
+  animation: fadeUp 0.3s ease;
+}
+#offline-banner.show { display: flex; }
+
+/* ── UPDATE BANNER ── */
+#update-banner {
+  position: fixed;
+  top: calc(var(--sat) + 30px);
+  left: 12px; right: 12px;
+  background: rgba(0,194,255,0.1);
+  border: 1px solid rgba(0,194,255,0.25);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  z-index: 300;
+  font-size: 12px;
+  color: var(--text);
+  animation: fadeUp 0.3s ease;
+}
+#update-banner.show { display: flex; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed;
+  bottom: calc(80px + var(--sab));
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: rgba(14,32,48,0.97);
+  border: 1px solid rgba(0,194,255,0.2);
+  border-radius: 12px;
+  padding: 12px 20px;
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 600;
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+  white-space: nowrap;
+  z-index: 400;
+  max-width: 90vw;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ── SPLASH SCREEN ── */
+#splash {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.5s ease;
+}
+#splash.hidden { opacity: 0; pointer-events: none; }
+.splash-logo-ring {
+  width: 100px; height: 100px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #0a2035, #061528);
+  border: 2px solid rgba(0,194,255,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-size: 52px;
+  font-weight: 800;
+  color: var(--cyan);
+  margin-bottom: 24px;
+  box-shadow: 0 0 40px rgba(0,194,255,0.15);
+  animation: fadeUp 0.5s ease;
+}
+.splash-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--cyan), var(--cyan-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: fadeUp 0.5s ease 0.1s both;
+}
+.splash-tag {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-top: 8px;
+  animation: fadeUp 0.5s ease 0.2s both;
+}
+.splash-loader {
+  width: 40px; height: 3px;
+  background: var(--surface);
+  border-radius: 3px;
+  margin-top: 40px;
+  overflow: hidden;
+  animation: fadeUp 0.5s ease 0.3s both;
+}
+.splash-loader-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--green));
+  border-radius: 3px;
+  animation: loadBar 1.6s ease-in-out forwards;
+}
+@keyframes loadBar { from{width:0;} to{width:100%;} }
+
+/* ════════════════════════
+   SCREEN-SPECIFIC STYLES
+════════════════════════ */
+
+/* HOME */
+.greeting  { font-size: 13px; color: var(--text-dim); }
+.username  { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: #fff; }
+.avatar {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan), var(--cyan-light));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 800; color: #000;
+  font-family: 'Syne', sans-serif;
+}
+.balance-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 4px; }
+.balance-val   { font-family: 'Syne', sans-serif; font-size: 38px; font-weight: 800; color: #fff; margin-bottom: 4px; letter-spacing: -1px; }
+.balance-up    { font-size: 12px; color: var(--green); display: flex; align-items: center; gap: 4px; }
+
+.currency-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.currency-pill {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px;
+  padding: 7px 10px;
+}
+.cur-flag   { font-size: 14px; display: block; margin-bottom: 1px; }
+.cur-amount { font-family: 'Space Mono', monospace; color: var(--text-dim); font-size: 10px; }
+.pill-inp {
+  background: transparent; border: none; border-bottom: 1px dashed rgba(0,194,255,0.3);
+  outline: none; font-family: 'Space Mono', monospace; font-size: 10px; color: var(--text-dim);
+  width: 65px; padding: 0; -moz-appearance: textfield;
+}
+.pill-inp:focus { color: var(--cyan); border-bottom-color: var(--cyan); }
+.pill-inp::-webkit-inner-spin-button, .pill-inp::-webkit-outer-spin-button { display:none; }
+
+.quick-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 9px; margin: 16px 0; }
+.quick-btn {
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 14px;
+  padding: 14px 6px;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.15s;
+}
+.quick-btn:active { background: var(--surface2); }
+.qb-icon { font-size: 22px; margin-bottom: 5px; }
+.qb-lbl  { font-size: 10px; color: var(--text-dim); font-weight: 500; line-height: 1.3; }
+
+.ai-card {
+  background: rgba(0,194,255,0.07);
+  border: 1px solid rgba(0,194,255,0.2);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.ai-tag { font-size: 9px; font-weight: 700; color: var(--cyan); letter-spacing: 1px; margin-bottom: 6px; }
+
+/* DEBIT CARD */
+.debit-card {
+  background: linear-gradient(135deg, #0a2a40, #051a30, #00455a);
+  border-radius: 20px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 14px;
+  box-shadow: 0 10px 32px rgba(0,194,255,0.18);
+}
+.debit-card::before {
+  content: '';
+  position: absolute; top: -30px; right: -30px;
+  width: 130px; height: 130px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,194,255,0.14), transparent 70%);
+}
+.debit-card::after {
+  content: '';
+  position: absolute; bottom: -25px; left: -15px;
+  width: 90px; height: 90px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,230,150,0.08), transparent 70%);
+}
+.card-chip  { width: 28px; height: 20px; background: rgba(255,215,0,0.55); border-radius: 4px; margin-bottom: 14px; position: relative; z-index: 1; }
+.card-num   { font-family: 'Space Mono', monospace; font-size: 15px; color: rgba(255,255,255,0.9); letter-spacing: 3px; margin-bottom: 16px; position: relative; z-index: 1; }
+.card-footer{ display: flex; justify-content: space-between; align-items: flex-end; position: relative; z-index: 1; }
+.card-lbl   { font-size: 9px; color: rgba(255,255,255,0.4); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; }
+.card-val   { font-size: 13px; font-weight: 700; color: #fff; }
+
+/* ACTIONS GRID */
+.card-actions { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; margin-bottom: 18px; }
+.ca-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 4px; text-align: center; cursor: pointer; }
+.ca-icon { font-size: 18px; margin-bottom: 3px; }
+.ca-lbl  { font-size: 9px; color: var(--text-dim); }
+
+/* METHOD CARD */
+.method-card {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--surface);
+  border: 1.5px solid rgba(255,255,255,0.06);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.method-card.selected { border-color: var(--green); background: rgba(0,230,150,0.06); }
+.method-icon { width: 40px; height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; }
+.radio.on { border-color: var(--green); background: var(--green); }
+.radio.on::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #000; }
+
+/* KEYPAD */
+.keypad { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin: 16px 0; }
+.key { background: var(--surface); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; height: 62px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-family: 'Syne', sans-serif; font-weight: 700; color: var(--text); cursor: pointer; position: relative; overflow: hidden; transition: background 0.1s; }
+.key:active { background: var(--surface2); transform: scale(0.94); }
+
+/* CHAT */
+.chat-area { flex: 1; overflow-y: auto; padding: 14px 16px; scrollbar-width: none; }
+.chat-area::-webkit-scrollbar { display: none; }
+.bubble-ai {
+  background: linear-gradient(135deg, rgba(0,230,150,0.1), rgba(0,230,150,0.04));
+  border: 1px solid rgba(0,230,150,0.25);
+  border-radius: 18px 18px 18px 4px;
+  padding: 12px 14px;
+  font-size: 13px; line-height: 1.55;
+  color: var(--text); max-width: 85%;
+  margin-bottom: 14px;
+}
+.bubble-user {
+  background: linear-gradient(135deg, rgba(0,194,255,0.14), rgba(0,194,255,0.06));
+  border: 1px solid rgba(0,194,255,0.3);
+  border-radius: 18px 18px 4px 18px;
+  padding: 12px 14px;
+  font-size: 13px; line-height: 1.55;
+  color: var(--text); max-width: 85%;
+  margin-bottom: 14px;
+  margin-left: auto;
+}
+.msg-label { font-size: 10px; font-weight: 700; margin-bottom: 5px; }
+.ai-lbl   { color: var(--green); }
+.user-lbl { color: var(--cyan); text-align: right; }
+.msg-user { display: flex; flex-direction: column; align-items: flex-end; }
+
+.qr-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
+.qr-btn  { background: rgba(0,230,150,0.1); border: 1px solid rgba(0,230,150,0.25); color: var(--green); font-size: 11px; font-weight: 600; padding: 7px 14px; border-radius: 20px; cursor: pointer; }
+
+.chat-bar {
+  display: flex; gap: 10px; align-items: center;
+  padding: 12px 16px;
+  padding-bottom: calc(12px + var(--sab));
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.chat-input {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 11px 16px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+}
+.chat-send {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--cyan), var(--green));
+  border-radius: 50%;
+  border: none;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 16px; flex-shrink: 0;
+}
+
+/* RATE ROW */
+.rate-row { display: flex; justify-content: space-between; align-items: center; background: var(--surface); border-radius: 12px; padding: 13px 14px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.04); }
+.rate-src { font-size: 13px; color: var(--text-dim); }
+.rate-val { font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 700; }
+
+/* COURSE CARD */
+.course-card { background: var(--surface); border-radius: 14px; overflow: hidden; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.05); cursor: pointer; }
+.course-thumb { height: 80px; display: flex; align-items: center; justify-content: center; font-size: 36px; }
+.course-body { padding: 12px 14px 14px; }
+.course-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+.course-meta { font-size: 11px; color: var(--text-dim); display: flex; justify-content: space-between; }
+
+/* FORUM */
+.forum-card { background: var(--surface); border-radius: 14px; padding: 14px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.05); }
+.forum-author { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.forum-av { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+.forum-name { font-size: 12px; font-weight: 600; color: var(--text); }
+.forum-text { font-size: 13px; color: var(--text-dim); line-height: 1.5; margin-bottom: 10px; }
+.forum-stats { display: flex; gap: 14px; }
+.forum-stat { font-size: 11px; color: var(--text-dim); }
+
+/* SERVICE GRID */
+.svc-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 18px; }
+.svc-btn { background: var(--surface); border: 1px solid rgba(255,255,255,0.05); border-radius: 14px; padding: 14px 6px; text-align: center; cursor: pointer; transition: background 0.15s; }
+.svc-btn:active { background: var(--surface2); }
+.svc-icon { font-size: 24px; margin-bottom: 5px; }
+.svc-lbl  { font-size: 9px; color: var(--text-dim); line-height: 1.3; }
+
+/* PROFILE AVATAR */
+.profile-av {
+  width: 76px; height: 76px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan), var(--cyan-light));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px; font-weight: 800; color: #000;
+  font-family: 'Syne', sans-serif;
+  margin: 0 auto 12px;
+  border: 3px solid rgba(0,194,255,0.3);
+}
+
+/* ANALYZER */
+.tab-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; margin-bottom: 14px; }
+.tab-bar::-webkit-scrollbar { display: none; }
+.tab-btn { flex-shrink: 0; padding: 7px 14px; border-radius: 20px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; background: var(--surface); color: var(--text-dim); transition: all 0.2s; }
+.tab-btn.active { background: var(--cyan); color: #000; }
+
+.input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.calc-cell { background: var(--surface); border-radius: 11px; padding: 10px; border: 1px solid rgba(255,255,255,0.04); }
+.calc-lbl  { font-size: 10px; color: var(--text-dim); margin-bottom: 4px; }
+.calc-val  { font-family: 'Space Mono', monospace; font-size: 14px; color: var(--cyan-light); font-weight: 700; }
+
+.result-card {
+  background: linear-gradient(135deg, rgba(0,194,255,0.1), rgba(0,194,255,0.03));
+  border: 1px solid rgba(0,194,255,0.25);
+  border-radius: 14px; padding: 14px; margin: 12px 0;
+}
+.result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+.r-label { font-size: 10px; color: var(--text-dim); margin-bottom: 3px; }
+.r-val   { font-family: 'Space Mono', monospace; font-size: 16px; font-weight: 700; }
+
+/* LIVE BADGE */
+.live-badge { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,68,68,0.12); border: 1px solid rgba(255,68,68,0.25); border-radius: 8px; padding: 3px 8px; font-size: 10px; color: #ff6b6b; font-weight: 700; }
+
+/* NOTIF */
+.notif-row { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.04); align-items: flex-start; }
+.notif-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); margin-top: 5px; flex-shrink: 0; }
+
+/* MINI CHART */
+.mini-chart { height: 60px; background: var(--surface); border-radius: 10px; overflow: hidden; margin: 10px 0; }
+
+/* WALLET ASSET */
+.asset-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.asset-row:last-child { border-bottom: none; }
+.asset-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+
+/* ── UNIVERSAL EDITABLE FIELD — used across ALL sections ── */
+.fin-input, .e-field {
+  background: var(--bg3);
+  border: 1px solid rgba(0,194,255,0.2);
+  border-radius: 8px;
+  padding: 9px 10px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+}
+.fin-input:focus, .e-field:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px rgba(0,194,255,0.1);
+}
+.fin-input[type=number]::-webkit-inner-spin-button,
+.fin-input[type=number]::-webkit-outer-spin-button,
+.e-field[type=number]::-webkit-inner-spin-button,
+.e-field[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.fin-input[type=number], .e-field[type=number] { -moz-appearance: textfield; }
+
+/* Edit pencil indicator — tap-to-edit hint on figures */
+.editable-fig {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.editable-fig::after {
+  content: '✏️';
+  font-size: 11px;
+  opacity: 0.5;
+}
+.editable-fig input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed rgba(0,194,255,0.4);
+  outline: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  width: 100%;
+  min-width: 60px;
+  padding: 0 2px;
+  -webkit-appearance: none;
+  -moz-appearance: textfield;
+}
+.editable-fig input:focus { border-bottom-color: var(--cyan); }
+.editable-fig input[type=number]::-webkit-inner-spin-button,
+.editable-fig input[type=number]::-webkit-outer-spin-button { display:none; }
+
+/* Inline edit row — label + input side by side */
+.edit-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.edit-row:last-child { border-bottom: none; }
+.edit-lbl { font-size: 13px; color: var(--text-dim); }
+.edit-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed rgba(0,194,255,0.35);
+  outline: none;
+  text-align: right;
+  width: 120px;
+  padding: 2px 4px;
+  -webkit-appearance: none;
+  -moz-appearance: textfield;
+}
+.edit-val:focus { border-bottom-color: var(--cyan); color: var(--cyan-light); }
+.edit-val[type=number]::-webkit-inner-spin-button,
+.edit-val[type=number]::-webkit-outer-spin-button { display:none; }
+</style>
+</head>
+<body>
+
+<!-- ── SPLASH SCREEN ── -->
+<div id="splash">
+  <div class="splash-logo-ring">S</div>
+  <div class="splash-name">SPECTRA PAY</div>
+  <div class="splash-tag">Finance. Borderless. Africa First.</div>
+  <div class="splash-loader"><div class="splash-loader-fill"></div></div>
+</div>
+
+<!-- ── ANDROID STATUS BAR ── -->
+<div class="android-statusbar">
+  <span class="statusbar-time" id="sb-clock">09:41</span>
+  <div class="statusbar-icons">
+    <div class="signal">
+      <span style="height:4px;"></span>
+      <span style="height:6px;"></span>
+      <span style="height:8px;"></span>
+      <span style="height:10px;"></span>
+    </div>
+    <span class="sb-icon">WiFi</span>
+    <div class="battery"><div class="battery-fill"></div></div>
+  </div>
+</div>
+
+<!-- ── OFFLINE BANNER ── -->
+<div id="offline-banner">
+  <span>📵</span>
+  <span>You're offline — showing cached data</span>
+</div>
+
+<!-- ── UPDATE BANNER ── -->
+<div id="update-banner">
+  <span style="flex:1;">🆕 New version available</span>
+  <button onclick="reloadSW()" style="background:var(--cyan);color:#000;border:none;border-radius:8px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;">Update</button>
+  <button onclick="document.getElementById('update-banner').classList.remove('show')" style="background:none;border:none;color:var(--text-dim);font-size:18px;cursor:pointer;">✕</button>
+</div>
+
+<!-- ── INSTALL BANNER ── -->
+<div id="install-banner">
+  <div class="install-icon">S</div>
+  <div class="install-text">
+    <div class="install-title">Install Spectra Pay</div>
+    <div class="install-sub">Add to home screen for the best experience</div>
+  </div>
+  <div class="install-btns">
+    <button class="install-btn-yes" id="install-btn">Install</button>
+    <button class="install-btn-no" onclick="dismissInstall()">✕</button>
+  </div>
+</div>
+
+<!-- ── APP ── -->
+<div id="app">
+<!-- ═══════════════════════════════
+     SCREEN: HOME
+═══════════════════════════════ -->
+<div class="screen tab-screen active" id="s-home">
+  <div class="scroll">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin:16px 0 18px;" class="fade-up">
+      <div>
+        <div class="greeting">Good morning 👋</div>
+        <div class="username">Hassan</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <div style="position:relative;cursor:pointer;" onclick="nav('notifications')">
+          <span style="font-size:24px;">🔔</span>
+          <div style="position:absolute;top:-3px;right:-3px;width:16px;height:16px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;border:2px solid var(--bg);">3</div>
+        </div>
+        <div class="avatar" onclick="nav('profile')">H</div>
+      </div>
+    </div>
+
+    <div class="card-grad fade-up-2">
+      <div class="balance-label">TOTAL BALANCE</div>
+      <div class="balance-val" style="display:flex;align-items:baseline;gap:4px;">
+        <span style="color:var(--cyan);">$</span>
+        <input type="number" id="home-balance" value="24813.50" step="0.01"
+          style="background:transparent;border:none;border-bottom:1px dashed rgba(0,194,255,0.4);outline:none;font-family:'Syne',sans-serif;font-size:38px;font-weight:800;color:#fff;letter-spacing:-1px;width:220px;-moz-appearance:textfield;"
+          oninput="syncBalances(this.value)" onfocus="this.select()">
+        <style>#home-balance::-webkit-inner-spin-button,#home-balance::-webkit-outer-spin-button{display:none}</style>
+      </div>
+      <div class="balance-up" style="margin-top:4px;">▲ <input type="number" id="home-change" value="312.40" step="0.01"
+        style="background:transparent;border:none;border-bottom:1px dashed rgba(0,230,150,0.4);outline:none;font-size:12px;color:var(--green);font-weight:600;width:70px;-moz-appearance:textfield;" onfocus="this.select()"> today
+        <style>#home-change::-webkit-inner-spin-button,#home-change::-webkit-outer-spin-button{display:none}</style>
+      </div>
+      <div class="currency-pills">
+        <div class="currency-pill"><span class="cur-flag">🇺🇸</span><span class="cur-amount"><input class="pill-inp" id="h-usd" type="number" value="8200" step="0.01" onfocus="this.select()"></span></div>
+        <div class="currency-pill"><span class="cur-flag">🇹🇿</span><span class="cur-amount">TZS <input class="pill-inp" id="h-tzs" type="number" value="12500000" step="1000" onfocus="this.select()"></span></div>
+        <div class="currency-pill"><span class="cur-flag">₿</span><span class="cur-amount"><input class="pill-inp" id="h-btc" type="number" value="0.1243" step="0.0001" onfocus="this.select()"> BTC</span></div>
+        <div class="currency-pill"><span class="cur-flag">Ξ</span><span class="cur-amount"><input class="pill-inp" id="h-eth" type="number" value="2.84" step="0.01" onfocus="this.select()"> ETH</span></div>
+      </div>
+    </div>
+
+    <div class="quick-grid fade-up-3">
+      <div class="quick-btn" onclick="nav('send')"><div class="qb-icon">📤</div><div class="qb-lbl">Send</div></div>
+      <div class="quick-btn" onclick="nav('withdraw')"><div class="qb-icon">📥</div><div class="qb-lbl">Withdraw</div></div>
+      <div class="quick-btn" onclick="openSheet('sh-convert')"><div class="qb-icon">💱</div><div class="qb-lbl">Convert</div></div>
+      <div class="quick-btn" onclick="nav('cards')"><div class="qb-icon">💳</div><div class="qb-lbl">Cards</div></div>
+      <div class="quick-btn" onclick="openSheet('sh-bundle')"><div class="qb-icon">📦</div><div class="qb-lbl">Buy Bundle</div></div>
+      <div class="quick-btn" onclick="openSheet('sh-merchant')"><div class="qb-icon">🏪</div><div class="qb-lbl">Pay Merchant</div></div>
+      <div class="quick-btn" onclick="nav('ai')"><div class="qb-icon">🤖</div><div class="qb-lbl">Spectra AI</div></div>
+      <div class="quick-btn" onclick="nav('more')"><div class="qb-icon">⚡</div><div class="qb-lbl">More</div></div>
+    </div>
+
+    <div class="ai-card">
+      <div class="ai-tag">◈ SPECTRA AI INSIGHT</div>
+      <div style="font-size:13px;line-height:1.5;">USD/TZS hit your 2,570 alert! This may be an ideal time to remit to Dar es Salaam. <span style="color:var(--cyan);cursor:pointer;" onclick="nav('rates')">View rates →</span></div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <div class="chip chip-cyan" style="cursor:pointer;font-size:10px;" onclick="nav('rates')">Convert Now</div>
+        <div class="chip chip-dim" style="font-size:10px;cursor:pointer;">Dismiss</div>
+      </div>
+    </div>
+
+    <div style="background:rgba(255,68,68,0.07);border:1px solid rgba(255,68,68,0.2);border-radius:14px;padding:14px;display:flex;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer;" onclick="nav('education')">
+      <span class="live-dot"></span>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:600;">Forex Strategy 101</div><div style="font-size:11px;color:var(--text-dim);">Starts in 8 minutes</div></div>
+      <div class="live-badge">LIVE</div>
+    </div>
+
+    <div class="section-lbl">Recent Transactions</div>
+    <div class="card" style="padding:4px 14px;">
+      <div class="tx-row" onclick="showTx('📥','+$200','Received from Ahmed','Today 09:14','USDT')"><div class="tx-icon" style="background:rgba(0,230,150,0.1);">📥</div><div style="flex:1;"><div class="tx-name">Received from Ahmed</div><div class="tx-sub">Today 09:14 · USDT</div></div><div class="tx-amount" style="color:var(--green);">+$200</div></div>
+      <div class="tx-row" onclick="showTx('📤','−TZS 50K','Sent to Mama','Yesterday','M-Pesa')"><div class="tx-icon" style="background:rgba(255,92,122,0.1);">📤</div><div style="flex:1;"><div class="tx-name">Sent to Mama</div><div class="tx-sub">Yesterday · M-Pesa</div></div><div class="tx-amount" style="color:var(--red);">−TZS 50K</div></div>
+      <div class="tx-row" onclick="showTx('💱','$500','Converted USD→TZS','Mon 14:22','FX Conversion')"><div class="tx-icon" style="background:rgba(0,194,255,0.1);">💱</div><div style="flex:1;"><div class="tx-name">Converted USD→TZS</div><div class="tx-sub">Mon 14:22 · Best rate</div></div><div class="tx-amount" style="color:var(--cyan);">$500</div></div>
+      <div class="tx-row" onclick="showTx('🛒','−$32','Nakumatt Supermarket','Mon · Card','Card · TZS')"><div class="tx-icon" style="background:rgba(255,92,122,0.1);">🛒</div><div style="flex:1;"><div class="tx-name">Nakumatt Supermarket</div><div class="tx-sub">Mon · Card · TZS</div></div><div class="tx-amount" style="color:var(--red);">−$32</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ WALLET ═══ -->
+<div class="screen tab-screen" id="s-wallet">
+  <div class="app-bar"><div class="app-bar-title">💳 Wallet</div><div class="icon-btn" onclick="toast('✅ Portfolio refreshed')">⊕</div></div>
+  <div class="scroll">
+    <div class="card-grad">
+      <div class="balance-label">TOTAL PORTFOLIO</div>
+      <div style="font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:#fff;letter-spacing:-1px;display:flex;align-items:baseline;gap:4px;margin-bottom:4px;">
+        <span style="color:var(--cyan);">$</span>
+        <input type="number" id="w-total" value="24813.50" step="0.01"
+          style="background:transparent;border:none;border-bottom:1px dashed rgba(0,194,255,0.4);outline:none;font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:#fff;letter-spacing:-1px;width:210px;-moz-appearance:textfield;"
+          oninput="syncBalances(this.value)" onfocus="this.select()">
+        <style>#w-total::-webkit-inner-spin-button,#w-total::-webkit-outer-spin-button{display:none}</style>
+      </div>
+      <div style="font-size:12px;color:var(--green);display:flex;align-items:center;gap:4px;">▲ +$<input type="number" id="w-change" value="312.40" step="0.01" style="background:transparent;border:none;border-bottom:1px dashed rgba(0,230,150,0.4);outline:none;font-size:12px;color:var(--green);font-weight:600;width:65px;-moz-appearance:textfield;" onfocus="this.select()"> (+1.28%)
+        <style>#w-change::-webkit-inner-spin-button,#w-change::-webkit-outer-spin-button{display:none}</style>
+      </div>
+      <div class="mini-chart" style="margin-top:14px;">
+        <svg width="100%" height="100%" viewBox="0 0 350 60" preserveAspectRatio="none">
+          <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00E696" stop-opacity="0.4"/><stop offset="100%" stop-color="#00E696" stop-opacity="0"/></linearGradient></defs>
+          <path d="M0,45 L50,38 L100,42 L150,28 L200,32 L250,18 L300,12 L350,5" fill="none" stroke="#00E696" stroke-width="2"/>
+          <path d="M0,45 L50,38 L100,42 L150,28 L200,32 L250,18 L300,12 L350,5 L350,60 L0,60Z" fill="url(#wg)"/>
+        </svg>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <div style="background:rgba(0,194,255,0.2);color:var(--cyan);padding:3px 10px;border-radius:10px;font-size:10px;font-weight:700;">1D</div>
+        <div style="color:var(--text-dim);padding:3px 10px;font-size:10px;cursor:pointer;">1W</div>
+        <div style="color:var(--text-dim);padding:3px 10px;font-size:10px;cursor:pointer;">1M</div>
+        <div style="color:var(--text-dim);padding:3px 10px;font-size:10px;cursor:pointer;">1Y</div>
+      </div>
+    </div>
+
+    <div class="section-lbl">💵 Fiat Currencies</div>
+    <div class="card" style="padding:4px 14px;">
+      <div class="asset-row">
+        <div class="asset-icon" style="background:rgba(0,194,255,0.1);">🇺🇸</div>
+        <div style="flex:1;"><div style="font-size:13px;font-weight:600;">USD</div><div style="font-size:11px;color:var(--text-dim);">US Dollar</div></div>
+        <div style="text-align:right;">
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:3px;"><span style="font-family:'Space Mono',monospace;font-size:12px;">$</span><input class="edit-val" id="w-usd" type="number" value="8200" step="0.01" oninput="updateWalletBars()" onfocus="this.select()"></div>
+          <div class="progress-track" style="width:80px;margin-top:5px;"><div class="progress-fill" id="w-usd-bar" style="width:66%;"></div></div>
+        </div>
+      </div>
+      <div class="asset-row">
+        <div class="asset-icon" style="background:rgba(0,194,255,0.08);">🇹🇿</div>
+        <div style="flex:1;"><div style="font-size:13px;font-weight:600;">TZS</div><div style="font-size:11px;color:var(--text-dim);">Tanzanian Shilling</div></div>
+        <div style="text-align:right;">
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:3px;"><span style="font-family:'Space Mono',monospace;font-size:11px;">TZS</span><input class="edit-val" id="w-tzs" type="number" value="12500000" step="1000" oninput="updateWalletBars()" onfocus="this.select()" style="width:90px;"></div>
+          <div class="progress-track" style="width:80px;margin-top:5px;"><div class="progress-fill" id="w-tzs-bar" style="width:34%;"></div></div>
+        </div>
+      </div>
+      <div class="asset-row">
+        <div class="asset-icon" style="background:rgba(0,194,255,0.07);">🇰🇪</div>
+        <div style="flex:1;"><div style="font-size:13px;font-weight:600;">KES</div><div style="font-size:11px;color:var(--text-dim);">Kenyan Shilling</div></div>
+        <div style="text-align:right;">
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:3px;"><span style="font-family:'Space Mono',monospace;font-size:11px;">KES</span><input class="edit-val" id="w-kes" type="number" value="45000" step="100" oninput="updateWalletBars()" onfocus="this.select()" style="width:70px;"></div>
+          <div class="progress-track" style="width:80px;margin-top:5px;"><div class="progress-fill" id="w-kes-bar" style="width:18%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-lbl">⛓️ Crypto Holdings</div>
+    <div class="card" style="padding:4px 14px;">
+      <div class="asset-row">
+        <div class="asset-icon" style="background:rgba(255,153,0,0.1);">₿</div>
+        <div style="flex:1;"><div style="font-size:13px;font-weight:600;">Bitcoin (BTC)</div>
+          <div style="font-size:11px;color:var(--text-dim);display:flex;align-items:center;gap:3px;"><input class="edit-val" id="w-btc-qty" type="number" value="0.1243" step="0.0001" onfocus="this.select()" style="width:70px;font-size:11px;"> BTC</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:2px;"><span style="font-family:'Space Mono',monospace;font-size:12px;">$</span><input class="edit-val" id="w-btc-val" type="number" value="7740" step="1" oninput="updateWalletBars()" onfocus="this.select()"></div>
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-top:2px;"><span style="font-size:10px;color:var(--green);">▲</span><input class="edit-val" id="w-btc-pct" type="number" value="2.4" step="0.1" onfocus="this.select()" style="width:50px;font-size:10px;color:var(--green);">%</div>
+        </div>
+      </div>
+      <div class="asset-row">
+        <div class="asset-icon" style="background:rgba(98,126,234,0.12);">Ξ</div>
+        <div style="flex:1;"><div style="font-size:13px;font-weight:600;">Ethereum (ETH)</div>
+          <div style="font-size:11px;color:var(--text-dim);display:flex;align-items:center;gap:3px;"><input class="edit-val" id="w-eth-qty" type="number" value="2.84" step="0.01" onfocus="this.select()" style="width:60px;font-size:11px;"> ETH</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:2px;"><span style="font-family:'Space Mono',monospace;font-size:12px;">$</span><input class="edit-val" id="w-eth-val" type="number" value="3950" step="1" oninput="updateWalletBars()" onfocus="this.select()"></div>
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-top:2px;"><span style="font-size:10px;color:var(--green);">▲</span><input class="edit-val" id="w-eth-pct" type="number" value="1.8" step="0.1" onfocus="this.select()" style="width:50px;font-size:10px;color:var(--green);">%</div>
+        </div>
+      </div>
+      <div class="asset-row">
+        <div class="asset-icon" style="background:rgba(38,161,123,0.12);">₮</div>
+        <div style="flex:1;"><div style="font-size:13px;font-weight:600;">Tether (USDT)</div>
+          <div style="font-size:11px;color:var(--text-dim);display:flex;align-items:center;gap:3px;"><input class="edit-val" id="w-usdt-qty" type="number" value="520" step="1" onfocus="this.select()" style="width:60px;font-size:11px;"> USDT</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:2px;"><span style="font-family:'Space Mono',monospace;font-size:12px;">$</span><input class="edit-val" id="w-usdt-val" type="number" value="520" step="1" oninput="updateWalletBars()" onfocus="this.select()"></div>
+          <div style="font-size:11px;color:var(--text-dim);margin-top:2px;">Stable</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Portfolio allocation card (updates live) -->
+    <div class="card" style="display:flex;align-items:center;gap:14px;">
+      <svg id="w-donut" width="68" height="68" viewBox="0 0 68 68">
+        <circle cx="34" cy="34" r="22" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="11"/>
+        <circle id="w-d-usd" cx="34" cy="34" r="22" fill="none" stroke="var(--cyan)" stroke-width="11" stroke-dasharray="49 138" stroke-dashoffset="35" transform="rotate(-90 34 34)"/>
+        <circle id="w-d-tzs" cx="34" cy="34" r="22" fill="none" stroke="var(--green)" stroke-width="11" stroke-dasharray="25 138" stroke-dashoffset="-14" transform="rotate(-90 34 34)"/>
+        <circle id="w-d-btc" cx="34" cy="34" r="22" fill="none" stroke="#FF9500" stroke-width="11" stroke-dasharray="43 138" stroke-dashoffset="-39" transform="rotate(-90 34 34)"/>
+        <circle id="w-d-eth" cx="34" cy="34" r="22" fill="none" stroke="#6366f1" stroke-width="11" stroke-dasharray="21 138" stroke-dashoffset="-82" transform="rotate(-90 34 34)"/>
+        <text x="34" y="38" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">Mix</text>
+      </svg>
+      <div style="flex:1;display:flex;flex-direction:column;gap:5px;" id="w-legend">
+        <div style="display:flex;justify-content:space-between;font-size:12px;"><span style="color:var(--cyan);">■ USD</span><span id="w-pct-usd" style="color:var(--text-dim);">33%</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;"><span style="color:var(--green);">■ TZS</span><span id="w-pct-tzs" style="color:var(--text-dim);">17%</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;"><span style="color:#FF9500;">■ BTC</span><span id="w-pct-btc" style="color:var(--text-dim);">31%</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;"><span style="color:#6366f1;">■ ETH+</span><span id="w-pct-eth" style="color:var(--text-dim);">19%</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FINANCE ═══ -->
+<div class="screen tab-screen" id="s-finance">
+  <div class="app-bar"><div class="app-bar-title">💹 Finance Analyzer</div><div class="chip chip-cyan" style="font-size:10px;">PRO</div></div>
+  <div class="scroll">
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="finTab(this,'risk')">⚖️ Risk</button>
+      <button class="tab-btn" onclick="finTab(this,'returns')">📈 Returns</button>
+      <button class="tab-btn" onclick="finTab(this,'loan')">🏦 Loan</button>
+      <button class="tab-btn" onclick="finTab(this,'budget')">💰 Budget</button>
+      <button class="tab-btn" onclick="finTab(this,'compound')">🔢 Compound</button>
+    </div>
+
+    <!-- ── RISK TAB ── -->
+    <div id="fin-risk">
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">Asset / Portfolio Risk Analyzer</div>
+      <div class="card" style="padding:12px 14px;margin-bottom:10px;">
+        <div style="font-size:11px;color:var(--text-dim);margin-bottom:6px;">Asset Name / Ticker</div>
+        <input class="fin-input" id="r-ticker" value="BTC / Bitcoin" oninput="calcRisk()" placeholder="e.g. BTC / Bitcoin" style="width:100%;background:var(--bg3);border:1px solid rgba(0,194,255,0.2);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--text);outline:none;font-family:'DM Sans',sans-serif;">
+      </div>
+      <div class="input-grid">
+        <div class="calc-cell">
+          <div class="calc-lbl">Entry Price ($)</div>
+          <input class="fin-input" id="r-entry" type="number" value="62400" oninput="calcRisk()" placeholder="0">
+        </div>
+        <div class="calc-cell">
+          <div class="calc-lbl">Position Size ($)</div>
+          <input class="fin-input" id="r-size" type="number" value="5000" oninput="calcRisk()" placeholder="0">
+        </div>
+        <div class="calc-cell">
+          <div class="calc-lbl">Stop Loss (%)</div>
+          <input class="fin-input" id="r-sl" type="number" value="8" oninput="calcRisk()" placeholder="0" style="color:var(--red);">
+        </div>
+        <div class="calc-cell">
+          <div class="calc-lbl">Take Profit (%)</div>
+          <input class="fin-input" id="r-tp" type="number" value="24" oninput="calcRisk()" placeholder="0" style="color:var(--green);">
+        </div>
+      </div>
+      <div class="result-card">
+        <div style="font-size:10px;color:var(--cyan);font-weight:700;letter-spacing:1px;margin-bottom:10px;">◈ RISK ANALYSIS OUTPUT</div>
+        <div class="result-grid">
+          <div><div class="r-label">Max Loss</div><div class="r-val" style="color:var(--red);" id="r-out-loss">−$400</div></div>
+          <div><div class="r-label">Max Gain</div><div class="r-val" style="color:var(--green);" id="r-out-gain">+$1,200</div></div>
+          <div><div class="r-label">Risk/Reward</div><div class="r-val" style="color:var(--cyan-light);" id="r-out-rr">1 : 3.0</div></div>
+          <div><div class="r-label">Breakeven %</div><div class="r-val" style="color:var(--cyan);" id="r-out-be">0%</div></div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="calcRisk();toast('✅ Risk analysis updated!')">📊 Analyze Portfolio</button>
+    </div>
+
+    <!-- ── RETURNS TAB ── -->
+    <div id="fin-returns" style="display:none;">
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">Investment Returns Calculator</div>
+      <div class="input-grid">
+        <div class="calc-cell">
+          <div class="calc-lbl">Investment ($)</div>
+          <input class="fin-input" id="ret-inv" type="number" value="10000" oninput="calcReturns()" placeholder="0">
+        </div>
+        <div class="calc-cell">
+          <div class="calc-lbl">Buy Price ($)</div>
+          <input class="fin-input" id="ret-buy" type="number" value="52000" oninput="calcReturns()" placeholder="0">
+        </div>
+        <div class="calc-cell">
+          <div class="calc-lbl">Current Price ($)</div>
+          <input class="fin-input" id="ret-cur" type="number" value="62400" oninput="calcReturns()" placeholder="0">
+        </div>
+        <div class="calc-cell">
+          <div class="calc-lbl">Days Held</div>
+          <input class="fin-input" id="ret-days" type="number" value="365" oninput="calcReturns()" placeholder="0">
+        </div>
+      </div>
+      <div class="result-card">
+        <div style="font-size:10px;color:var(--cyan);font-weight:700;letter-spacing:1px;margin-bottom:10px;">◈ RETURNS ANALYSIS</div>
+        <div class="result-grid">
+          <div><div class="r-label">P&L</div><div class="r-val" style="color:var(--green);" id="ret-out-pnl">+$2,000</div></div>
+          <div><div class="r-label">ROI</div><div class="r-val" style="color:var(--green);" id="ret-out-roi">+20%</div></div>
+          <div><div class="r-label">Annualized ROI</div><div class="r-val" style="color:var(--cyan);" id="ret-out-ann">+20%</div></div>
+          <div><div class="r-label">Current Value</div><div class="r-val" id="ret-out-val">$12,000</div></div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="calcReturns();toast('✅ Returns recalculated!')">📈 Recalculate</button>
+    </div>
+
+    <!-- ── LOAN TAB ── -->
+    <div id="fin-loan" style="display:none;">
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">Loan Repayment Calculator</div>
+      <div class="input-grid">
+        <div class="calc-cell">
+          <div class="calc-lbl">Loan Amount ($)</div>
+          <input class="fin-input" id="ln-amount" type="number" value="50000" oninput="calcLoan()" placeholder="0">
+        </div>
+        <div class="calc-cell">
+          <div class="calc-lbl">Annual Rate (%)</div>
+          <input class="fin-input" id="ln-rate" type="number" value="14.5" step="0.1" oninput="calcLoan()" placeholder="0">
+        </div>
+        <div class="calc-cell">
+          <div class="calc-lbl">Term (Months)</div>
+          <input class="fin-input" id="ln-term" type="number" value="36" oninput="calcLoan()" placeholder="0">
+        </div>
+        <div class="calc-cell">
+          <div class="calc-lbl">Type</div>
+          <select class="fin-input" id="ln-type" onchange="calcLoan()" style="width:100%;background:var(--surface);border:1px solid rgba(0,194,255,0.2);border-radius:8px;padding:9px 8px;color:var(--text);font-size:12px;outline:none;">
+            <option value="reducing">Reducing Bal.</option>
+            <option value="flat">Flat Rate</option>
+          </select>
+        </div>
+      </div>
+      <div class="result-card">
+        <div style="font-size:10px;color:var(--cyan);font-weight:700;letter-spacing:1px;margin-bottom:10px;">◈ LOAN REPAYMENT</div>
+        <div class="result-grid">
+          <div><div class="r-label">Monthly Payment</div><div class="r-val" style="color:var(--cyan-light);" id="ln-out-monthly">$1,720</div></div>
+          <div><div class="r-label">Total Interest</div><div class="r-val" style="color:var(--red);" id="ln-out-interest">$11,920</div></div>
+          <div><div class="r-label">Total Repayment</div><div class="r-val" id="ln-out-total">$61,920</div></div>
+          <div><div class="r-label">Interest %</div><div class="r-val" style="color:var(--cyan);" id="ln-out-pct">23.8%</div></div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="calcLoan();openSheet('sh-pin')">🏦 Apply for Loan</button>
+    </div>
+
+    <!-- ── BUDGET TAB ── -->
+    <div id="fin-budget" style="display:none;">
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">Monthly Budget Planner</div>
+      <div class="input-grid">
+        <div class="calc-cell">
+          <div class="calc-lbl">Monthly Income ($)</div>
+          <input class="fin-input" id="bud-income" type="number" value="4050" oninput="calcBudget()" placeholder="0">
+        </div>
+        <div class="calc-cell">
+          <div class="calc-lbl">Fixed Expenses ($)</div>
+          <input class="fin-input" id="bud-fixed" type="number" value="1100" oninput="calcBudget()" placeholder="0">
+        </div>
+        <div class="calc-cell">
+          <div class="calc-lbl">Variable Exp. ($)</div>
+          <input class="fin-input" id="bud-var" type="number" value="900" oninput="calcBudget()" placeholder="0">
+        </div>
+        <div class="calc-cell">
+          <div class="calc-lbl">Other ($)</div>
+          <input class="fin-input" id="bud-other" type="number" value="0" oninput="calcBudget()" placeholder="0">
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;">
+          <span style="color:var(--text-dim);">Net Savings</span>
+          <span style="color:var(--green);font-weight:700;" id="bud-out-savings">$2,050</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;">
+          <span style="color:var(--text-dim);">Savings Rate</span>
+          <span style="color:var(--green);font-weight:700;" id="bud-out-rate">54.4% 🎉</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="bud-bar" style="width:54%;"></div></div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:6px;" id="bud-out-msg">Top 10% of savers on Spectra Pay</div>
+      </div>
+      <div class="result-card">
+        <div style="font-size:10px;color:var(--cyan);font-weight:700;letter-spacing:1px;margin-bottom:10px;">◈ BUDGET BREAKDOWN</div>
+        <div class="result-grid">
+          <div><div class="r-label">Total Expenses</div><div class="r-val" style="color:var(--red);" id="bud-out-exp">$2,000</div></div>
+          <div><div class="r-label">Net Savings</div><div class="r-val" style="color:var(--green);" id="bud-out-sav2">$2,050</div></div>
+          <div><div class="r-label">Fixed %</div><div class="r-val" style="color:var(--cyan);" id="bud-out-fixpct">27.2%</div></div>
+          <div><div class="r-label">Variable %</div><div class="r-val" style="color:var(--cyan-light);" id="bud-out-varpct">22.2%</div></div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="calcBudget();toast('✅ Budget plan saved!')">💾 Save Budget Plan</button>
+    </div>
+
+    <!-- ── COMPOUND TAB ── -->
+    <div id="fin-compound" style="display:none;">
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">Compound Interest Calculator</div>
+      <div class="input-grid">
+        <div class="calc-cell">
+          <div class="calc-lbl">Principal ($)</div>
+          <input class="fin-input" id="ci-principal" type="number" value="5000" oninput="calcCompound()" placeholder="0">
+        </div>
+        <div class="calc-cell">
+          <div class="calc-lbl">Rate (% p.a.)</div>
+          <input class="fin-input" id="ci-rate" type="number" value="10" step="0.1" oninput="calcCompound()" placeholder="0" style="color:var(--green);">
+        </div>
+        <div class="calc-cell">
+          <div class="calc-lbl">Years</div>
+          <input class="fin-input" id="ci-years" type="number" value="10" oninput="calcCompound()" placeholder="0">
+        </div>
+        <div class="calc-cell">
+          <div class="calc-lbl">Compounding</div>
+          <select class="fin-input" id="ci-freq" onchange="calcCompound()" style="width:100%;background:var(--surface);border:1px solid rgba(0,194,255,0.2);border-radius:8px;padding:9px 8px;color:var(--text);font-size:12px;outline:none;">
+            <option value="12">Monthly</option>
+            <option value="4">Quarterly</option>
+            <option value="2">Semi-Annual</option>
+            <option value="1">Annually</option>
+            <option value="365">Daily</option>
+          </select>
+        </div>
+      </div>
+      <div class="result-card">
+        <div style="font-size:10px;color:var(--cyan);font-weight:700;letter-spacing:1px;margin-bottom:10px;">◈ COMPOUND RESULTS</div>
+        <div class="result-grid">
+          <div><div class="r-label">Future Value</div><div class="r-val" style="color:var(--cyan-light);" id="ci-out-fv">$13,535</div></div>
+          <div><div class="r-label">Interest Earned</div><div class="r-val" style="color:var(--green);" id="ci-out-int">$8,535</div></div>
+          <div><div class="r-label">Total Growth</div><div class="r-val" style="color:var(--green);" id="ci-out-growth">+170.7%</div></div>
+          <div><div class="r-label">Doubling Time</div><div class="r-val" style="color:var(--cyan);" id="ci-out-dbl">~7 yrs</div></div>
+        </div>
+      </div>
+      <!-- Growth bar chart -->
+      <div class="card" style="padding:14px;">
+        <div style="font-size:11px;color:var(--text-dim);margin-bottom:10px;">PROJECTED GROWTH</div>
+        <div id="ci-chart" style="display:flex;align-items:flex-end;gap:5px;height:60px;"></div>
+        <div style="display:flex;gap:12px;margin-top:6px;"><span style="font-size:10px;color:var(--cyan);">■ Principal</span><span style="font-size:10px;color:var(--green);">■ Interest</span></div>
+      </div>
+      <button class="btn btn-primary" onclick="calcCompound();toast('✅ Compound plan saved!')">💰 Start Saving Now</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ EDUCATION ═══ -->
+<div class="screen tab-screen" id="s-education">
+  <div class="app-bar"><div class="app-bar-title">📚 Learn</div><div class="icon-btn">🔍</div></div>
+  <div class="scroll">
+    <div style="background:linear-gradient(135deg,#1a0505,#0a0000);border:1px solid rgba(255,68,68,0.3);border-radius:16px;padding:16px;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span class="live-dot"></span><span class="live-badge">LIVE NOW</span><span style="font-size:11px;color:var(--text-dim);">1,234 watching</span></div>
+      <div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:4px;">Forex Strategy 101</div>
+      <div style="font-size:12px;color:var(--text-dim);margin-bottom:12px;">Prof. James Mwangi · 8 mins</div>
+      <button class="btn btn-primary" style="padding:10px;">🎙️ Join Live Class</button>
+    </div>
+    <div class="section-lbl">Recommended for You</div>
+    <div class="course-card"><div class="course-thumb" style="background:linear-gradient(135deg,#0a1520,#061018);">📈</div><div class="course-body"><div class="course-title">Technical Analysis Masterclass</div><div class="course-meta"><span>Dr. Sarah K. · 18 lessons</span><span style="color:var(--cyan);">4.9 ⭐</span></div><div class="progress-track" style="margin-top:8px;"><div class="progress-fill" style="width:65%;"></div></div><div style="font-size:10px;color:var(--text-dim);margin-top:4px;">65% complete</div></div></div>
+    <div class="course-card"><div class="course-thumb" style="background:linear-gradient(135deg,#0a0a20,#050510);">⛓️</div><div class="course-body"><div class="course-title">Crypto & DeFi for Beginners</div><div class="course-meta"><span>Alex B. · 12 lessons</span><span style="color:var(--cyan);">4.7 ⭐</span></div><div class="progress-track" style="margin-top:8px;"><div class="progress-fill" style="width:20%;"></div></div><div style="font-size:10px;color:var(--text-dim);margin-top:4px;">20% complete</div></div></div>
+    <div class="course-card"><div class="course-thumb" style="background:linear-gradient(135deg,#001a0a,#000f05);">🏦</div><div class="course-body"><div class="course-title">Personal Finance for East Africa</div><div class="course-meta"><span>Amina O. · 10 lessons</span><span style="color:var(--cyan);">5.0 ⭐</span></div><div class="progress-track" style="margin-top:8px;"><div class="progress-fill" style="width:0%;"></div></div><div style="font-size:10px;color:var(--text-dim);margin-top:4px;">Not started</div></div></div>
+    <div class="section-lbl">Your Certifications</div>
+    <div class="card" style="display:flex;align-items:center;gap:12px;"><div style="font-size:32px;">🏆</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;">Forex Fundamentals</div><div style="font-size:11px;color:var(--green);">✓ Certified · March 2025</div></div><div class="chip chip-green" style="font-size:9px;">VIEW</div></div>
+  </div>
+</div>
+
+<!-- ═══ COMMUNITY ═══ -->
+<div class="screen tab-screen" id="s-community">
+  <div class="app-bar"><div class="app-bar-title">🌍 Community</div><div class="icon-btn">✏️</div></div>
+  <div class="scroll">
+    <div style="background:linear-gradient(135deg,rgba(0,194,255,0.08),rgba(0,230,150,0.04));border:1px solid rgba(0,194,255,0.2);border-radius:16px;padding:14px;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span class="live-dot"></span><span style="font-size:12px;font-weight:700;">East Africa Forex Space</span><span style="font-size:11px;color:var(--text-dim);">· 2,140</span></div>
+      <button class="btn btn-primary" style="padding:10px;font-size:13px;">🎙️ Join Space</button>
+    </div>
+    <div class="section-lbl">Trending Posts</div>
+    <div class="forum-card"><div class="forum-author"><div class="forum-av" style="background:linear-gradient(135deg,var(--cyan),#006A8A);color:#000;">K</div><div class="forum-name">Kamau J.</div><div class="chip chip-cyan" style="font-size:9px;">PRO</div></div><div class="forum-text">🔥 USD/TZS breaking above 2,570 resistance — just converted my M-Pesa float at Spectra's rate. Saved TZS 49 per dollar vs Western Union!</div><div class="forum-stats"><div class="forum-stat">💬 234</div><div class="forum-stat">👁 5.6K</div><div class="forum-stat">❤️ 198</div></div></div>
+    <div class="forum-card"><div class="forum-author"><div class="forum-av" style="background:linear-gradient(135deg,var(--green),#00aa55);color:#000;">D</div><div class="forum-name">Daudi T.</div></div><div class="forum-text">💰 Best staking yields this week? ETH 2.0 (5.2%), SOL (6.8%) & ADA (4.1%). Running compound models in the Finance Analyzer now.</div><div class="forum-stats"><div class="forum-stat">💬 189</div><div class="forum-stat">👁 3.2K</div><div class="forum-stat">❤️ 142</div></div></div>
+    <div class="forum-card"><div class="forum-author"><div class="forum-av" style="background:linear-gradient(135deg,#aa55ff,#7733ff);color:#fff;">A</div><div class="forum-name">Amina O.</div><div class="chip chip-dim" style="font-size:9px;">EDUCATOR</div></div><div class="forum-text">📚 New DeFi yield farming lesson drops tomorrow — 10,000+ students enrolled. Free for all Spectra Pay users! 🙋</div><div class="forum-stats"><div class="forum-stat">💬 412</div><div class="forum-stat">👁 9.1K</div><div class="forum-stat">🙋 1.2K</div></div></div>
+  </div>
+</div>
+
+<!-- ═══ AI ADVISOR ═══ -->
+<div class="screen" id="s-ai">
+  <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(135deg,rgba(0,230,150,0.08),rgba(0,194,255,0.05));border-bottom:1px solid var(--border);flex-shrink:0;">
+    <div class="icon-btn" onclick="goBack()">←</div>
+    <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:18px;">🤖</div>
+    <div><div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:#fff;">◈ Spectra AI</div><div style="font-size:11px;color:var(--green);">● Online · Swahili & English</div></div>
+  </div>
+  <div class="chat-area" id="chat-area">
+    <div class="msg-user"><div class="msg-label user-lbl">You • Swahili</div><div class="bubble-user">Habari! Niambie kuhusu akaunti yangu ya akiba</div></div>
+    <div><div class="msg-label ai-lbl">◈ Spectra AI</div><div class="bubble-ai">Habari! Akaunti yako ya akiba ina salio la TZS 2,450,000 (≈ $953). Unafanya vizuri sana — umeweka <strong>18%</strong> ya mapato yako mwezi huu! 🎉<br><br>Je, ungependa kuongeza kiasi au kuwekeza zaidi?</div></div>
+    <div class="msg-user"><div class="msg-label user-lbl">You</div><div class="bubble-user">What's the best way to invest this month?</div></div>
+    <div><div class="msg-label ai-lbl">◈ Spectra AI</div><div class="bubble-ai">Based on your risk profile and $953 savings:<br><br>• <strong>40%</strong> → USDT Fixed Savings (12% APY)<br>• <strong>35%</strong> → ETH 2.0 Staking (5.2% APY)<br>• <strong>25%</strong> → Keep liquid for remittances<br><br>Want me to set this up automatically?</div></div>
+    <div class="qr-btns">
+      <div class="qr-btn" onclick="sendMsg('💰 Invest it for me')">💰 Invest it</div>
+      <div class="qr-btn" onclick="sendMsg('📈 Tell me more')">📈 Learn more</div>
+      <div class="qr-btn" onclick="sendMsg('💬 Connect me to a human')">💬 Human advisor</div>
+    </div>
+  </div>
+  <div class="chat-bar">
+    <input class="chat-input" id="chat-inp" placeholder="Type in English or Swahili…" onkeydown="if(event.key==='Enter')sendMsg()">
+    <span style="font-size:22px;cursor:pointer;">🎤</span>
+    <button class="chat-send" onclick="sendMsg()">▶</button>
+  </div>
+</div>
+
+<!-- ═══ SEND MONEY ═══ -->
+<div class="screen" id="s-send">
+  <div class="app-bar"><div class="icon-btn" onclick="goBack()">←</div><div class="app-bar-title">Send Money</div><div></div></div>
+  <div class="scroll">
+    <div class="section-lbl">Recent Recipients</div>
+    <div style="display:flex;gap:16px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none;margin-bottom:16px;">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;cursor:pointer;" onclick="pickRecipient('Mama','👩','+255 712 345 678')"><div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#152B3E,#0E2030);display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid var(--border);">👩</div><span style="font-size:10px;color:var(--text-dim);">Mama</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;cursor:pointer;" onclick="pickRecipient('Ahmed','A','+255 744 567 890')"><div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),#006A8A);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#000;border:2px solid var(--border);">A</div><span style="font-size:10px;color:var(--text-dim);">Ahmed</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;cursor:pointer;" onclick="pickRecipient('Fatima','F','+254 799 112 233')"><div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#aa55ff,#7733ff);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#fff;border:2px solid var(--border);">F</div><span style="font-size:10px;color:var(--text-dim);">Fatima</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;"><div style="width:52px;height:52px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:24px;border:2px dashed var(--border);">+</div><span style="font-size:10px;color:var(--text-dim);">New</span></div>
+    </div>
+    <div style="text-align:center;margin-bottom:20px;">
+      <div id="rec-icon" style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#152B3E,#0E2030);display:flex;align-items:center;justify-content:center;font-size:24px;border:2px solid var(--border);margin:0 auto 8px;">👩</div>
+      <div id="rec-name" style="font-size:16px;font-weight:700;color:#fff;">Mama</div>
+      <div id="rec-sub" style="font-size:12px;color:var(--text-dim);">+255 712 345 678 · M-Pesa</div>
+    </div>
+    <div style="text-align:center;margin-bottom:18px;">
+      <div style="font-family:'Syne',sans-serif;font-size:48px;font-weight:800;color:#fff;letter-spacing:-2px;"><span style="color:var(--cyan);">$</span><span id="amt-display">0</span></div>
+      <div style="font-size:13px;color:var(--text-dim);margin-top:5px;">≈ TZS <span id="amt-tzs">0</span></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-bottom:4px;">
+      <div class="chip chip-cyan" style="cursor:pointer;">USD</div>
+      <div class="chip chip-dim" style="cursor:pointer;">TZS</div>
+      <div class="chip chip-dim" style="cursor:pointer;">USDT</div>
+    </div>
+    <div class="keypad">
+      <div class="key" onclick="kp('1')">1</div><div class="key" onclick="kp('2')">2</div><div class="key" onclick="kp('3')">3</div>
+      <div class="key" onclick="kp('4')">4</div><div class="key" onclick="kp('5')">5</div><div class="key" onclick="kp('6')">6</div>
+      <div class="key" onclick="kp('7')">7</div><div class="key" onclick="kp('8')">8</div><div class="key" onclick="kp('9')">9</div>
+      <div class="key" onclick="kp('.')">.</div><div class="key" onclick="kp('0')">0</div><div class="key" onclick="kp('del')" style="font-size:18px;">⌫</div>
+    </div>
+    <div class="card" style="padding:13px 14px;"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;"><span style="color:var(--text-dim);">Fee</span><span style="color:var(--green);font-weight:700;">FREE</span></div><div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--text-dim);">Recipient gets</span><span style="font-family:'Space Mono',monospace;color:var(--cyan);font-weight:700;" id="rec-gets">TZS 0</span></div></div>
+    <button class="btn btn-primary" onclick="openSheet('sh-pin')">📤 Send Money</button>
+  </div>
+</div>
+
+<!-- ═══ RATES ═══ -->
+<div class="screen" id="s-rates">
+  <div class="app-bar"><div class="icon-btn" onclick="goBack()">←</div><div class="app-bar-title">💱 Exchange Rates</div><div></div></div>
+  <div class="scroll">
+    <div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:16px;">
+      <div class="chip chip-cyan" id="pair-chip-usd" style="cursor:pointer;flex-shrink:0;" onclick="setRatePair('USD→TZS')">USD→TZS</div>
+      <div class="chip chip-dim" style="cursor:pointer;flex-shrink:0;" onclick="setRatePair('EUR→TZS')">EUR→TZS</div>
+      <div class="chip chip-dim" style="cursor:pointer;flex-shrink:0;" onclick="setRatePair('GBP→TZS')">GBP→TZS</div>
+      <div class="chip chip-dim" style="cursor:pointer;flex-shrink:0;" onclick="setRatePair('USD→KES')">USD→KES</div>
+    </div>
+
+    <div style="font-size:10px;color:var(--text-dim);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;">Tap any rate to edit it</div>
+
+    <div class="rate-row">
+      <div><div class="rate-src">🏦 Bank of Tanzania</div><div style="font-size:10px;color:var(--text-dim);">Official · 12:00 EAT</div></div>
+      <input class="edit-val" type="number" id="rate-bot" value="2568.40" step="0.01" onfocus="this.select()" oninput="updateRateSavings()">
+    </div>
+    <div class="rate-row">
+      <div><div class="rate-src">🏛 Interbank</div></div>
+      <input class="edit-val" type="number" id="rate-interbank" value="2571.20" step="0.01" onfocus="this.select()" oninput="updateRateSavings()">
+    </div>
+    <div class="rate-row" style="border:1px solid rgba(0,230,150,0.3);background:rgba(0,230,150,0.05);">
+      <div><div class="rate-src" style="color:var(--green);">◈ SPECTRA PAY</div></div>
+      <div style="text-align:right;">
+        <input class="edit-val" type="number" id="rate-spectra" value="2569.80" step="0.01" style="color:var(--green);" onfocus="this.select()" oninput="updateRateSavings()">
+        <div class="chip chip-green" style="font-size:9px;margin-top:4px;">BEST</div>
+      </div>
+    </div>
+    <div class="rate-row">
+      <div><div class="rate-src">🏢 Western Union</div></div>
+      <div style="text-align:right;">
+        <input class="edit-val" type="number" id="rate-wu" value="2520.00" step="0.01" style="color:var(--red);" onfocus="this.select()" oninput="updateRateSavings()">
+        <div class="chip chip-red" id="rate-wu-diff" style="font-size:9px;margin-top:4px;">−1.95%</div>
+      </div>
+    </div>
+
+    <div id="rate-savings-box" style="background:rgba(0,230,150,0.07);border:1px solid rgba(0,230,150,0.2);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:13px;color:var(--green);">
+      💚 Save TZS 49.80 per USD vs Western Union
+    </div>
+
+    <div class="card" style="padding:12px 14px;">
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:8px;">7-DAY CHART</div>
+      <svg width="100%" height="70" viewBox="0 0 300 70" preserveAspectRatio="none"><defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00C2FF" stop-opacity="0.3"/><stop offset="100%" stop-color="#00C2FF" stop-opacity="0"/></linearGradient></defs><path d="M0,55 L50,48 L100,52 L150,40 L190,35 L230,28 L270,22 L300,16" fill="none" stroke="#00C2FF" stroke-width="2"/><path d="M0,55 L50,48 L100,52 L150,40 L190,35 L230,28 L270,22 L300,16 L300,70 L0,70Z" fill="url(#rg)"/></svg>
+    </div>
+    <div style="display:flex;gap:10px;"><button class="btn btn-secondary" style="flex:1;" onclick="openSheet('sh-rate-alert')">🔔 Rate Alert</button><button class="btn btn-primary" style="flex:1;" onclick="nav('send')">Convert ▶</button></div>
+  </div>
+</div>
+
+<!-- ═══ CARDS ═══ -->
+<div class="screen" id="s-cards">
+  <div class="app-bar"><div class="icon-btn" onclick="goBack()">←</div><div class="app-bar-title">💳 My Cards</div><div style="background:linear-gradient(135deg,var(--cyan),var(--green));border-radius:10px;padding:6px 12px;font-size:11px;font-weight:700;color:#000;cursor:pointer;">+ New</div></div>
+  <div class="scroll">
+    <div class="debit-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;position:relative;z-index:1;"><div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:#fff;letter-spacing:2px;">SPECTRA PAY</div><div class="chip chip-green" style="font-size:9px;">VIRTUAL · ACTIVE</div></div>
+      <div class="card-chip"></div>
+      <div class="card-num">4521  ••••  ••••  3847</div>
+      <div class="card-footer"><div><div class="card-lbl">CARD HOLDER</div><div class="card-val">HASSAN A.</div></div><div><div class="card-lbl">EXPIRES</div><div class="card-val">08/28</div></div><div style="font-size:28px;opacity:0.85;position:relative;z-index:1;">💳</div></div>
+    </div>
+    <div class="card-actions">
+      <div class="ca-btn" onclick="openSheet('sh-freeze')"><div class="ca-icon">🔒</div><div class="ca-lbl">Freeze</div></div>
+      <div class="ca-btn" onclick="openSheet('sh-topup')"><div class="ca-icon">💸</div><div class="ca-lbl">Top Up</div></div>
+      <div class="ca-btn" onclick="openSheet('sh-pin-change')"><div class="ca-icon">🔢</div><div class="ca-lbl">PIN</div></div>
+      <div class="ca-btn" onclick="openSheet('sh-card-security')"><div class="ca-icon">🛡️</div><div class="ca-lbl">Security</div></div>
+      <div class="ca-btn" onclick="openSheet('sh-card-settings')"><div class="ca-icon">⚙️</div><div class="ca-lbl">Settings</div></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+        <span style="color:var(--text-dim);">Monthly Limit</span>
+        <span style="font-family:'Space Mono',monospace;font-weight:700;">$<input class="edit-val" id="card-spent" type="number" value="1240" step="1" oninput="updateCardLimit()" onfocus="this.select()" style="width:55px;"> / $<input class="edit-val" id="card-limit" type="number" value="5000" step="100" oninput="updateCardLimit()" onfocus="this.select()" style="width:55px;"></span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="card-limit-bar" style="width:25%;"></div></div>
+      <div style="font-size:11px;color:var(--green);margin-top:5px;" id="card-limit-msg">✓ 75% remaining</div>
+    </div>
+    <div class="section-lbl">Available Card Types</div>
+    <div style="background:var(--surface);border:1.5px solid rgba(0,194,255,0.25);border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;" onclick="openSheet('sh-card-virtual')"><div style="width:40px;height:40px;border-radius:11px;background:rgba(0,194,255,0.1);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">💳</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;">Virtual Debit Card</div><div style="font-size:11px;color:var(--text-dim);">Online · Instant · Free</div></div><div class="chip chip-green" style="font-size:9px;">ACTIVE</div></div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;" onclick="openSheet('sh-card-physical')"><div style="width:40px;height:40px;border-radius:11px;background:rgba(0,194,255,0.08);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🪪</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;">Physical Debit Card</div><div style="font-size:11px;color:var(--text-dim);">ATM + POS · 5–7 days</div></div><div class="chip chip-cyan" style="font-size:9px;">ORDER</div></div>
+    <div style="background:var(--surface);border:1px solid rgba(0,230,150,0.15);border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;" onclick="openSheet('sh-card-travel')"><div style="width:40px;height:40px;border-radius:11px;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🌐</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;">Prepaid Travel Card</div><div style="font-size:11px;color:var(--text-dim);">Multi-currency · 150+ countries</div></div><div class="chip" style="background:rgba(99,102,241,0.1);color:#818cf8;border:1px solid rgba(99,102,241,0.2);font-size:9px;">APPLY</div></div>
+    <div style="background:linear-gradient(135deg,rgba(0,194,255,0.06),rgba(0,230,150,0.03));border:1px solid rgba(255,153,0,0.2);border-radius:14px;padding:14px;margin-bottom:14px;display:flex;align-items:center;gap:14px;cursor:pointer;" onclick="openSheet('sh-card-crypto')"><div style="width:40px;height:40px;border-radius:11px;background:rgba(255,153,0,0.1);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">₿</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;">Crypto Debit Card</div><div style="font-size:11px;color:var(--text-dim);">Spend BTC/ETH/USDT</div></div><div class="chip chip-gold" style="font-size:9px;">SOON</div></div>
+    <div class="section-lbl">Security Controls</div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><div><div style="font-size:13px;font-weight:600;">Online Payments</div><div style="font-size:11px;color:var(--text-dim);">International e-commerce</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><div><div style="font-size:13px;font-weight:600;">International Payments</div><div style="font-size:11px;color:var(--text-dim);">Cross-border</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><div><div style="font-size:13px;font-weight:600;">Contactless (NFC)</div><div style="font-size:11px;color:var(--text-dim);">Tap to pay</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:13px;font-weight:600;">ATM Withdrawals</div><div style="font-size:11px;color:var(--text-dim);">Cash access</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ WITHDRAW ═══ -->
+<div class="screen" id="s-withdraw">
+  <div class="app-bar"><div class="icon-btn" onclick="goBack()">←</div><div class="app-bar-title">📥 Withdraw</div><div></div></div>
+  <div class="scroll">
+    <div class="card-grad">
+      <div class="balance-label">AVAILABLE</div>
+      <div style="display:flex;align-items:baseline;gap:4px;margin-bottom:4px;">
+        <span style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:#fff;">$</span>
+        <input type="number" id="wd-available" value="8200.00" step="0.01"
+          style="background:transparent;border:none;border-bottom:1px dashed rgba(0,194,255,0.4);outline:none;font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:#fff;width:180px;-moz-appearance:textfield;"
+          oninput="updateWithdrawSummary()" onfocus="this.select()">
+        <style>#wd-available::-webkit-inner-spin-button,#wd-available::-webkit-outer-spin-button{display:none}</style>
+      </div>
+      <div style="font-size:12px;color:var(--green);">≈ TZS <span id="wd-avail-tzs">21,041,800</span></div>
+    </div>
+    <div class="card">
+      <div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);margin-bottom:8px;">Enter Amount</div>
+      <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:10px;">
+        <div style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--cyan);">$</div>
+        <input type="number" id="wd-amount" value="200.00" step="0.01"
+          style="background:transparent;border:none;border-bottom:1px dashed rgba(0,194,255,0.5);outline:none;font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:#fff;width:160px;-moz-appearance:textfield;"
+          oninput="updateWithdrawSummary()" onfocus="this.select()">
+        <style>#wd-amount::-webkit-inner-spin-button,#wd-amount::-webkit-outer-spin-button{display:none}</style>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <div class="chip chip-cyan" style="cursor:pointer;" onclick="setWdAmount(50)">$50</div>
+        <div class="chip chip-cyan" style="cursor:pointer;" onclick="setWdAmount(100)">$100</div>
+        <div class="chip chip-cyan" style="cursor:pointer;" onclick="setWdAmount(500)">$500</div>
+        <div class="chip chip-green" style="cursor:pointer;" onclick="setWdMax()">Max</div>
+      </div>
+    </div>
+    <div class="section-lbl">Withdraw To</div>
+    <div class="method-card selected" id="m1" onclick="selMethod(this)"><div class="method-icon" style="background:rgba(0,230,150,0.1);">📶</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;">Mobile Networks</div><div style="font-size:11px;color:var(--text-dim);">M-Pesa · Airtel · Tigo · FREE</div></div><div class="radio on"></div></div>
+    <div class="method-card" onclick="selMethod(this)" id="m2"><div class="method-icon" style="background:rgba(0,194,255,0.1);">🏦</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;">Bank Transfer</div><div style="font-size:11px;color:var(--text-dim);">CRDB / NMB · 1–2 hrs · 0.5%</div></div><div class="radio"></div></div>
+    <div class="method-card" onclick="selMethod(this)" id="m3"><div class="method-icon" style="background:rgba(170,85,255,0.1);">🏪</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;">Agent Cash-Out</div><div style="font-size:11px;color:var(--text-dim);">📍 0.3 km away</div></div><div class="radio"></div></div>
+    <div class="method-card" onclick="selMethod(this)" id="m4"><div class="method-icon" style="background:rgba(0,186,255,0.1);">🏧</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;">ATM Withdrawal</div><div style="font-size:11px;color:var(--text-dim);">Spectra Card · Nationwide</div></div><div class="radio"></div></div>
+    <div class="card" style="margin-top:4px;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span style="color:var(--text-dim);">Amount</span><span id="wd-sum-amount">$200.00</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;"><span style="color:var(--text-dim);">Fee</span><span id="wd-sum-fee" style="color:var(--green);font-weight:700;">FREE</span></div>
+      <div style="height:1px;background:rgba(255,255,255,0.05);margin-bottom:8px;"></div>
+      <div style="display:flex;justify-content:space-between;font-size:14px;"><span style="color:var(--text-dim);">You Receive</span><span style="font-family:'Space Mono',monospace;color:var(--cyan);font-weight:700;" id="wd-sum-receive">TZS 513,000</span></div>
+    </div>
+    <button class="btn btn-primary" onclick="openSheet('sh-pin')">📥 Confirm Withdrawal</button>
+  </div>
+</div>
+
+<!-- ═══ MORE ═══ -->
+<div class="screen" id="s-more">
+  <div class="app-bar"><div class="icon-btn" onclick="goBack()">←</div><div class="app-bar-title">⚡ More Services</div><div class="icon-btn">🔍</div></div>
+  <div class="scroll">
+    <div style="background:linear-gradient(135deg,#091e30,#051528);border:1px solid rgba(0,230,150,0.25);border-radius:16px;padding:16px;margin-bottom:16px;" onclick="nav('rates')"><div style="font-size:10px;color:var(--green);font-weight:700;margin-bottom:4px;">✦ FEATURED</div><div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:4px;">Live Rate Tracker</div><div style="font-size:12px;color:var(--text-dim);margin-bottom:10px;">Real-time BoT, Interbank & Spectra rates</div><div class="chip chip-cyan">📊 View Rates</div></div>
+    <div class="section-lbl">Finance & Payments</div>
+    <div class="svc-grid">
+      <div class="svc-btn" onclick="nav('rates')"><div class="svc-icon">💱</div><div class="svc-lbl">FX Rates</div></div>
+      <div class="svc-btn" onclick="openSheet('sh-govt')"><div class="svc-icon">🏛️</div><div class="svc-lbl">Govt Payments</div></div>
+      <div class="svc-btn" onclick="openSheet('sh-electricity')"><div class="svc-icon">💡</div><div class="svc-lbl">Electricity</div></div>
+      <div class="svc-btn" onclick="openSheet('sh-water')"><div class="svc-icon">💧</div><div class="svc-lbl">Water Bill</div></div>
+      <div class="svc-btn" onclick="openSheet('sh-dstv')"><div class="svc-icon">📺</div><div class="svc-lbl">DStv/ZUKU</div></div>
+      <div class="svc-btn" onclick="openSheet('sh-tickets')"><div class="svc-icon">🎫</div><div class="svc-lbl">Tickets</div></div>
+      <div class="svc-btn" onclick="openSheet('sh-traffic')"><div class="svc-icon">🚗</div><div class="svc-lbl">Traffic Fine</div></div>
+      <div class="svc-btn" onclick="openSheet('sh-insurance')"><div class="svc-icon">🏥</div><div class="svc-lbl">Insurance</div></div>
+    </div>
+    <div class="section-lbl">Crypto & DeFi</div>
+    <div class="svc-grid">
+      <div class="svc-btn" onclick="openSheet('sh-defi')"><div class="svc-icon">⛓️</div><div class="svc-lbl">DeFi Yield</div></div>
+      <div class="svc-btn" onclick="openSheet('sh-staking')"><div class="svc-icon">🔒</div><div class="svc-lbl">Staking</div></div>
+      <div class="svc-btn" onclick="openSheet('sh-nft')"><div class="svc-icon">🎨</div><div class="svc-lbl">NFT Wallet</div></div>
+      <div class="svc-btn" onclick="openSheet('sh-web3')"><div class="svc-icon">🌐</div><div class="svc-lbl">Web3 Apps</div></div>
+    </div>
+    <div class="section-lbl">Business Tools</div>
+    <div class="svc-grid">
+      <div class="svc-btn" onclick="openSheet('sh-invoice')"><div class="svc-icon">🧾</div><div class="svc-lbl">Invoice</div></div>
+      <div class="svc-btn" onclick="openSheet('sh-analytics')"><div class="svc-icon">📊</div><div class="svc-lbl">Analytics</div></div>
+      <div class="svc-btn" onclick="openSheet('sh-payroll')"><div class="svc-icon">👥</div><div class="svc-lbl">Payroll</div></div>
+      <div class="svc-btn" onclick="openSheet('sh-bnpl')"><div class="svc-icon">🤝</div><div class="svc-lbl">BNPL</div></div>
+    </div>
+    <div class="section-lbl">Help & Settings</div>
+    <div class="svc-grid">
+      <div class="svc-btn" onclick="nav('ai')"><div class="svc-icon">🤖</div><div class="svc-lbl">Spectra AI</div></div>
+      <div class="svc-btn" onclick="openSheet('sh-agent')"><div class="svc-icon">📍</div><div class="svc-lbl">Find Agent</div></div>
+      <div class="svc-btn" onclick="openSheet('sh-support')"><div class="svc-icon">📞</div><div class="svc-lbl">Support</div></div>
+      <div class="svc-btn" onclick="nav('profile')"><div class="svc-icon">⚙️</div><div class="svc-lbl">Settings</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PROFILE ═══ -->
+<div class="screen" id="s-profile">
+  <div class="app-bar"><div class="icon-btn" onclick="goBack()">←</div><div class="app-bar-title">Profile</div><div class="icon-btn">✏️</div></div>
+  <div class="scroll">
+    <div style="text-align:center;margin-bottom:20px;"><div class="profile-av">H</div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;">Hassan A.</div><div style="font-size:13px;color:var(--text-dim);margin-top:4px;">+255 712 345 678</div><div style="display:flex;justify-content:center;gap:8px;margin-top:10px;"><div class="chip chip-green">✓ KYC Verified</div><div class="chip chip-cyan">PRO</div></div></div>
+    <div style="background:rgba(0,230,150,0.08);border:1px solid rgba(0,230,150,0.2);border-radius:12px;padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px;"><div style="font-size:22px;">🛡️</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;">Account Level 2</div><div style="font-size:11px;color:var(--green);">✓ Verified · $50K daily limit</div></div><div class="chip chip-cyan" style="font-size:9px;cursor:pointer;">Upgrade</div></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">
+      <div class="card" style="text-align:center;padding:14px 8px;">
+        <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--cyan-light);">$<input class="edit-val" type="number" id="prof-balance" value="24800" step="100" onfocus="this.select()" style="width:70px;font-size:15px;color:var(--cyan-light);text-align:center;"></div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">Balance</div>
+      </div>
+      <div class="card" style="text-align:center;padding:14px 8px;">
+        <div style="font-family:'Syne',sans-serif;font-size:19px;font-weight:800;color:var(--green);">
+          <input class="edit-val" type="number" id="prof-txns" value="142" step="1" onfocus="this.select()" style="width:60px;font-size:19px;color:var(--green);text-align:center;">
+        </div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">Transactions</div>
+      </div>
+      <div class="card" style="text-align:center;padding:14px 8px;">
+        <div style="font-family:'Syne',sans-serif;font-size:19px;font-weight:800;color:var(--cyan-light);">
+          <input class="edit-val" type="number" id="prof-certs" value="1" step="1" onfocus="this.select()" style="width:40px;font-size:19px;color:var(--cyan-light);text-align:center;">
+        </div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">Certificates</div>
+      </div>
+    </div>
+    <div class="section-lbl">Account</div>
+    <div class="card" style="padding:4px 14px;">
+      <div class="row-item" onclick="openSheet('sh-notif-settings')"><div class="row-icon" style="background:rgba(0,194,255,0.1);">🔔</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;">Notifications</div><div style="font-size:11px;color:var(--text-dim);">Push, email, SMS</div></div><span style="color:var(--text-dim);">›</span></div>
+      <div class="row-item" onclick="openSheet('sh-security-settings')"><div class="row-icon" style="background:rgba(0,230,150,0.1);">🔐</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;">Security & Biometrics</div><div style="font-size:11px;color:var(--text-dim);">Face ID · PIN · 2FA</div></div><span style="color:var(--text-dim);">›</span></div>
+      <div class="row-item" onclick="openSheet('sh-language')"><div class="row-icon" style="background:rgba(0,194,255,0.08);">🌍</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;">Language</div><div style="font-size:11px;color:var(--text-dim);">English / Swahili</div></div><span style="color:var(--text-dim);">›</span></div>
+      <div class="row-item" style="border:none;" onclick="openSheet('sh-currency-settings')"><div class="row-icon" style="background:rgba(0,194,255,0.08);">💱</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;">Default Currency</div><div style="font-size:11px;color:var(--text-dim);">USD · US Dollar</div></div><span style="color:var(--text-dim);">›</span></div>
+    </div>
+    <div class="section-lbl">Support</div>
+    <div class="card" style="padding:4px 14px;">
+      <div class="row-item" onclick="nav('ai')"><div class="row-icon" style="background:rgba(0,194,255,0.1);">🤖</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;">Chat with Spectra AI</div><div style="font-size:11px;color:var(--text-dim);">24/7 · Swahili & English</div></div><span style="color:var(--text-dim);">›</span></div>
+      <div class="row-item" style="border:none;" onclick="openSheet('sh-call-support')"><div class="row-icon" style="background:rgba(255,153,0,0.1);">📞</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;">Call Support</div><div style="font-size:11px;color:var(--text-dim);">+255 800 000 111</div></div><span style="color:var(--text-dim);">›</span></div>
+    </div>
+    <button class="btn btn-danger" style="margin-top:8px;border:1px solid rgba(255,92,122,0.25);" onclick="openSheet('sh-logout')">Log Out</button>
+  </div>
+</div>
+
+<!-- ═══ NOTIFICATIONS ═══ -->
+<div class="screen" id="s-notifications">
+  <div class="app-bar"><div class="icon-btn" onclick="goBack()">←</div><div class="app-bar-title">Notifications</div><div style="font-size:12px;color:var(--cyan);cursor:pointer;font-weight:600;">Mark all read</div></div>
+  <div class="scroll">
+    <div class="section-lbl">Today</div>
+    <div class="card" style="padding:6px 14px;">
+      <div class="notif-row"><div class="notif-dot"></div><div style="flex:1;"><div style="font-size:13px;line-height:1.4;">💱 USD/TZS hit your rate alert of 2,570. Convert now and save TZS 49 per dollar.</div></div><div style="font-size:10px;color:var(--text-dim);flex-shrink:0;">2m</div></div>
+      <div class="notif-row"><div class="notif-dot"></div><div style="flex:1;"><div style="font-size:13px;line-height:1.4;">📥 You received $200.00 from Ahmed via USDT. Wallet credited.</div></div><div style="font-size:10px;color:var(--text-dim);flex-shrink:0;">1h</div></div>
+      <div class="notif-row" style="border:none;"><div class="notif-dot" style="background:var(--red);"></div><div style="flex:1;"><div style="font-size:13px;line-height:1.4;">🎙️ Forex Strategy 101 starts in 8 minutes — 1,234 watching!</div></div><div style="font-size:10px;color:var(--text-dim);flex-shrink:0;">3h</div></div>
+    </div>
+    <div class="section-lbl">Yesterday</div>
+    <div class="card" style="padding:6px 14px;">
+      <div class="notif-row"><div class="notif-dot" style="background:var(--text-dim);"></div><div style="flex:1;"><div style="font-size:13px;line-height:1.4;">📤 Sent TZS 50,000 to Mama via M-Pesa. Completed.</div></div><div style="font-size:10px;color:var(--text-dim);flex-shrink:0;">Yest</div></div>
+      <div class="notif-row" style="border:none;"><div class="notif-dot" style="background:var(--text-dim);"></div><div style="flex:1;"><div style="font-size:13px;line-height:1.4;">🛡️ New login detected from Dar es Salaam. Contact support if this wasn't you.</div></div><div style="font-size:10px;color:var(--text-dim);flex-shrink:0;">Yest</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     BOTTOM NAVIGATION
+═══════════════════════════════ -->
+<div class="bottom-nav">
+  <button class="nav-item active" id="nav-home" onclick="tabNav('home')"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></button>
+  <button class="nav-item" id="nav-wallet" onclick="tabNav('wallet')"><span class="nav-icon">💳</span><span class="nav-label">Wallet</span></button>
+  <button class="nav-item" id="nav-finance" onclick="tabNav('finance')"><span class="nav-icon">📈</span><span class="nav-label">Finance</span></button>
+  <button class="nav-item" id="nav-education" onclick="tabNav('education')"><span class="nav-icon">📚</span><span class="nav-label">Learn</span></button>
+  <button class="nav-item" id="nav-community" onclick="tabNav('community')"><span class="nav-icon">🌍</span><span class="nav-label">Community</span></button>
+</div>
+
+<!-- ══════════════
+     BOTTOM SHEETS
+══════════════ -->
+
+<!-- PIN Sheet -->
+<div class="modal-backdrop" id="sh-pin">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div style="text-align:center;margin-bottom:20px;"><div style="font-size:32px;margin-bottom:8px;">🔐</div><div class="sheet-title" style="margin-bottom:4px;">Enter PIN</div><div style="font-size:13px;color:var(--text-dim);">Confirm your transaction</div></div>
+    <div style="display:flex;justify-content:center;gap:16px;margin-bottom:24px;" id="pin-dots">
+      <div style="width:14px;height:14px;border-radius:50%;border:2px solid var(--border);transition:all 0.2s;"></div>
+      <div style="width:14px;height:14px;border-radius:50%;border:2px solid var(--border);transition:all 0.2s;"></div>
+      <div style="width:14px;height:14px;border-radius:50%;border:2px solid var(--border);transition:all 0.2s;"></div>
+      <div style="width:14px;height:14px;border-radius:50%;border:2px solid var(--border);transition:all 0.2s;"></div>
+    </div>
+    <div class="keypad" style="gap:8px;">
+      <div class="key" onclick="pin(1)">1</div><div class="key" onclick="pin(2)">2</div><div class="key" onclick="pin(3)">3</div>
+      <div class="key" onclick="pin(4)">4</div><div class="key" onclick="pin(5)">5</div><div class="key" onclick="pin(6)">6</div>
+      <div class="key" onclick="pin(7)">7</div><div class="key" onclick="pin(8)">8</div><div class="key" onclick="pin(9)">9</div>
+      <div class="key" onclick="closeSheet('sh-pin')" style="font-size:12px;color:var(--text-dim);">Cancel</div>
+      <div class="key" onclick="pin(0)">0</div>
+      <div class="key" onclick="pinDel()" style="font-size:18px;">⌫</div>
+    </div>
+  </div>
+</div>
+
+<!-- Convert Sheet -->
+<div class="modal-backdrop" id="sh-convert">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">💱 Convert Currency</div>
+    <div style="margin-bottom:12px;"><div style="font-size:11px;color:var(--text-dim);margin-bottom:6px;">From</div><div style="display:flex;gap:8px;"><div class="chip chip-cyan">🇺🇸 USD</div><div style="flex:1;background:var(--surface);border-radius:10px;padding:10px 14px;font-family:'Space Mono',monospace;font-size:15px;color:#fff;font-weight:700;">500.00</div></div></div>
+    <div style="text-align:center;font-size:22px;margin-bottom:12px;color:var(--text-dim);">⇅</div>
+    <div style="margin-bottom:16px;"><div style="font-size:11px;color:var(--text-dim);margin-bottom:6px;">To</div><div style="display:flex;gap:8px;"><div class="chip chip-green">🇹🇿 TZS</div><div style="flex:1;background:var(--surface);border-radius:10px;padding:10px 14px;font-family:'Space Mono',monospace;font-size:15px;color:var(--green);font-weight:700;">1,284,900</div></div></div>
+    <div style="background:rgba(0,230,150,0.07);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:var(--green);">Rate: 1 USD = 2,569.80 TZS · Fee: Free</div>
+    <button class="btn btn-primary" onclick="closeSheet('sh-convert');openSheet('sh-pin')">Convert Now</button>
+    <button class="btn btn-secondary" style="margin-top:8px;border:1px solid rgba(255,255,255,0.15);" onclick="closeSheet('sh-convert')">Cancel</button>
+  </div>
+</div>
+
+<!-- Bundle Sheet -->
+<div class="modal-backdrop" id="sh-bundle">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">📦 Buy Bundle</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;"><div style="background:var(--bg3);border:2px solid var(--cyan);border-radius:12px;padding:12px;text-align:center;cursor:pointer;"><div style="font-size:22px;margin-bottom:4px;">📱</div><div style="font-size:12px;font-weight:600;">Airtime</div></div><div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;cursor:pointer;"><div style="font-size:22px;margin-bottom:4px;">📶</div><div style="font-size:12px;font-weight:600;color:var(--text-dim);">Data Bundle</div></div></div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;"><div class="chip chip-cyan" style="cursor:pointer;">📲 M-Pesa</div><div class="chip chip-dim" style="cursor:pointer;">Airtel</div><div class="chip chip-dim" style="cursor:pointer;">Tigo</div></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">
+      <div style="background:var(--surface);border-radius:10px;padding:10px;text-align:center;cursor:pointer;border:1px solid var(--border);"><div style="font-size:13px;font-weight:700;color:var(--cyan-light);">TZS 1K</div></div>
+      <div style="background:rgba(0,194,255,0.1);border-radius:10px;padding:10px;text-align:center;cursor:pointer;border:1px solid rgba(0,194,255,0.3);"><div style="font-size:13px;font-weight:700;color:var(--cyan-light);">TZS 5K</div></div>
+      <div style="background:var(--surface);border-radius:10px;padding:10px;text-align:center;cursor:pointer;border:1px solid var(--border);"><div style="font-size:13px;font-weight:700;color:var(--cyan-light);">TZS 10K</div></div>
+      <div style="background:var(--surface);border-radius:10px;padding:10px;text-align:center;cursor:pointer;border:1px solid var(--border);"><div style="font-size:13px;font-weight:700;color:var(--cyan-light);">TZS 20K</div></div>
+      <div style="background:var(--surface);border-radius:10px;padding:10px;text-align:center;cursor:pointer;border:1px solid var(--border);"><div style="font-size:13px;font-weight:700;color:var(--cyan-light);">TZS 50K</div></div>
+      <div style="background:var(--surface);border-radius:10px;padding:10px;text-align:center;cursor:pointer;border:1px solid var(--border);"><div style="font-size:12px;font-weight:700;color:var(--text-dim);">Custom</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="closeSheet('sh-bundle');openSheet('sh-pin')">📦 Buy TZS 5,000</button>
+    <button class="btn btn-secondary" style="margin-top:8px;border:1px solid rgba(255,255,255,0.15);" onclick="closeSheet('sh-bundle')">Cancel</button>
+  </div>
+</div>
+
+<!-- Merchant Sheet -->
+<div class="modal-backdrop" id="sh-merchant">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">🏪 Pay Merchant</div>
+    <div style="background:rgba(0,0,0,0.3);border:2px solid rgba(0,194,255,0.3);border-radius:16px;height:150px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;position:relative;">
+      <div style="position:absolute;top:8px;left:8px;width:18px;height:18px;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan);border-radius:2px;"></div>
+      <div style="position:absolute;top:8px;right:8px;width:18px;height:18px;border-top:2px solid var(--cyan);border-right:2px solid var(--cyan);border-radius:2px;"></div>
+      <div style="position:absolute;bottom:8px;left:8px;width:18px;height:18px;border-bottom:2px solid var(--cyan);border-left:2px solid var(--cyan);border-radius:2px;"></div>
+      <div style="position:absolute;bottom:8px;right:8px;width:18px;height:18px;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan);border-radius:2px;"></div>
+      <div style="text-align:center;"><div style="font-size:32px;opacity:0.3;">🔲</div><div style="font-size:11px;color:var(--text-dim);margin-top:6px;">Scan QR Code</div></div>
+    </div>
+    <div style="text-align:center;font-size:11px;color:var(--text-dim);margin-bottom:12px;">— OR ENTER MANUALLY —</div>
+    <div style="background:var(--surface);border:1px solid rgba(0,194,255,0.2);border-radius:12px;padding:12px 14px;margin-bottom:10px;"><div style="font-size:11px;color:var(--text-dim);margin-bottom:4px;">Merchant Number</div><div style="font-size:15px;font-family:'Space Mono',monospace;color:var(--cyan);">88421 — Nakumatt Dar</div></div>
+    <div style="background:rgba(0,230,150,0.07);border:1px solid rgba(0,230,150,0.2);border-radius:12px;padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px;"><div style="font-size:20px;">🏪</div><div><div style="font-size:13px;font-weight:700;">Nakumatt Supermarket</div><div style="font-size:11px;color:var(--green);">✓ Verified Spectra Merchant</div></div></div>
+    <button class="btn btn-primary" onclick="closeSheet('sh-merchant');openSheet('sh-pin')">🏪 Pay TZS 45,000</button>
+    <button class="btn btn-secondary" style="margin-top:8px;border:1px solid rgba(255,255,255,0.15);" onclick="closeSheet('sh-merchant')">Cancel</button>
+  </div>
+</div>
+
+<!-- Freeze Sheet -->
+<div class="modal-backdrop" id="sh-freeze">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div style="text-align:center;margin-bottom:20px;"><div style="font-size:44px;margin-bottom:10px;">🔒</div><div class="sheet-title" style="margin-bottom:6px;">Freeze Card?</div><div style="font-size:13px;color:var(--text-dim);line-height:1.5;">Your card will be temporarily blocked. Unfreeze anytime from the app.</div></div>
+    <button class="btn btn-danger" style="border:1px solid rgba(255,92,122,0.25);background:rgba(255,92,122,0.12);color:var(--red);font-family:'Syne',sans-serif;font-weight:700;" onclick="closeSheet('sh-freeze');toast('❄️ Card frozen successfully')">🔒 Freeze Card</button>
+    <button class="btn btn-secondary" style="margin-top:8px;border:1px solid rgba(255,255,255,0.15);" onclick="closeSheet('sh-freeze')">Cancel</button>
+  </div>
+</div>
+
+<!-- ── NO CONTENT SHEET (generic) ── -->
+<div class="modal-backdrop" id="sh-nocontent">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div style="text-align:center;padding:20px 0 10px;">
+      <div style="font-size:52px;margin-bottom:14px;" id="nc-icon">🚧</div>
+      <div class="sheet-title" style="margin-bottom:8px;" id="nc-title">Coming Soon</div>
+      <div style="font-size:13px;color:var(--text-dim);line-height:1.6;margin-bottom:24px;">
+        <span style="display:inline-block;background:rgba(0,194,255,0.1);border:1px solid rgba(0,194,255,0.25);border-radius:10px;padding:10px 20px;font-family:'Space Mono',monospace;font-size:15px;font-weight:700;color:var(--cyan);letter-spacing:2px;">NO CONTENT</span><br><br>
+        This feature is under development and will be available soon.
+      </div>
+      <button class="btn btn-secondary" style="border:1px solid rgba(255,255,255,0.15);" onclick="closeSheet('sh-nocontent')">Got It</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOP UP SHEET ── -->
+<div class="modal-backdrop" id="sh-topup">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">💸 Top Up Card</div>
+    <div style="font-size:13px;color:var(--text-dim);margin-bottom:16px;">Add funds to your Spectra virtual card from your wallet.</div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;">
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:6px;">Amount (USD)</div>
+      <input style="width:100%;background:transparent;border:none;outline:none;font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:#fff;" type="number" value="100" placeholder="0">
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:16px;">
+      <div class="chip chip-cyan" style="cursor:pointer;">$50</div>
+      <div class="chip chip-cyan" style="cursor:pointer;">$100</div>
+      <div class="chip chip-cyan" style="cursor:pointer;">$200</div>
+      <div class="chip chip-green" style="cursor:pointer;">Max</div>
+    </div>
+    <button class="btn btn-primary" onclick="closeSheet('sh-topup');openSheet('sh-pin')">💸 Top Up Card</button>
+    <button class="btn btn-secondary" style="margin-top:8px;border:1px solid rgba(255,255,255,0.15);" onclick="closeSheet('sh-topup')">Cancel</button>
+  </div>
+</div>
+
+<!-- ── PIN CHANGE SHEET ── -->
+<div class="modal-backdrop" id="sh-pin-change">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div style="text-align:center;padding-bottom:10px;">
+      <div style="font-size:40px;margin-bottom:10px;">🔢</div>
+      <div class="sheet-title" style="margin-bottom:6px;">Change Card PIN</div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:20px;">Enter your current PIN to proceed to PIN change.</div>
+    </div>
+    <button class="btn btn-primary" onclick="closeSheet('sh-pin-change');openSheet('sh-pin')">🔐 Verify Current PIN</button>
+    <button class="btn btn-secondary" style="margin-top:8px;border:1px solid rgba(255,255,255,0.15);" onclick="closeSheet('sh-pin-change')">Cancel</button>
+  </div>
+</div>
+
+<!-- ── CARD SECURITY SHEET ── -->
+<div class="modal-backdrop" id="sh-card-security">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">🛡️ Card Security</div>
+    <div style="display:flex;flex-direction:column;gap:0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.05);"><div><div style="font-size:13px;font-weight:600;">Online Payments</div><div style="font-size:11px;color:var(--text-dim);">E-commerce & international</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.05);"><div><div style="font-size:13px;font-weight:600;">International Payments</div><div style="font-size:11px;color:var(--text-dim);">Cross-border transactions</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.05);"><div><div style="font-size:13px;font-weight:600;">Contactless (NFC)</div><div style="font-size:11px;color:var(--text-dim);">Tap to pay</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;"><div><div style="font-size:13px;font-weight:600;">ATM Withdrawals</div><div style="font-size:11px;color:var(--text-dim);">Cash access worldwide</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+    <button class="btn btn-primary" style="margin-top:12px;" onclick="closeSheet('sh-card-security');toast('✅ Security settings saved')">Save Changes</button>
+    <button class="btn btn-secondary" style="margin-top:8px;border:1px solid rgba(255,255,255,0.15);" onclick="closeSheet('sh-card-security')">Close</button>
+  </div>
+</div>
+
+<!-- ── CARD SETTINGS SHEET ── -->
+<div class="modal-backdrop" id="sh-card-settings">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">⚙️ Card Settings</div>
+    <div style="display:flex;flex-direction:column;gap:0;">
+      <div class="row-item" onclick="toast('💰 Spend limit updated')"><div class="row-icon" style="background:rgba(0,194,255,0.1);">💰</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;">Spending Limit</div><div style="font-size:11px;color:var(--text-dim);">$5,000 / month</div></div><span style="color:var(--text-dim);">›</span></div>
+      <div class="row-item" onclick="toast('🔔 Notifications configured')"><div class="row-icon" style="background:rgba(0,230,150,0.1);">🔔</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;">Transaction Alerts</div><div style="font-size:11px;color:var(--text-dim);">Push & SMS enabled</div></div><span style="color:var(--text-dim);">›</span></div>
+      <div class="row-item" style="border:none;" onclick="openSheet('sh-freeze')"><div class="row-icon" style="background:rgba(255,92,122,0.1);">🔒</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;">Freeze Card</div><div style="font-size:11px;color:var(--text-dim);">Temporarily block card</div></div><span style="color:var(--text-dim);">›</span></div>
+    </div>
+    <button class="btn btn-secondary" style="margin-top:12px;border:1px solid rgba(255,255,255,0.15);" onclick="closeSheet('sh-card-settings')">Close</button>
+  </div>
+</div>
+
+<!-- ── VIRTUAL CARD SHEET ── -->
+<div class="modal-backdrop" id="sh-card-virtual">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">💳 Virtual Debit Card</div>
+    <div style="background:linear-gradient(135deg,#0a2a40,#051a30,#00455a);border-radius:16px;padding:18px;margin-bottom:16px;position:relative;overflow:hidden;">
+      <div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:800;color:#fff;letter-spacing:2px;margin-bottom:12px;">SPECTRA PAY</div>
+      <div style="width:24px;height:17px;background:rgba(255,215,0,0.55);border-radius:3px;margin-bottom:12px;"></div>
+      <div style="font-family:'Space Mono',monospace;font-size:13px;color:rgba(255,255,255,0.9);letter-spacing:3px;margin-bottom:14px;">4521  ••••  ••••  3847</div>
+      <div style="display:flex;justify-content:space-between;"><div><div style="font-size:8px;color:rgba(255,255,255,0.4);">CARD HOLDER</div><div style="font-size:12px;color:#fff;font-weight:700;">HASSAN A.</div></div><div><div style="font-size:8px;color:rgba(255,255,255,0.4);">EXPIRES</div><div style="font-size:12px;color:#fff;font-weight:700;">08/28</div></div><div style="font-size:22px;">💳</div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--text-dim);">Card Type</span><span>Visa Virtual Debit</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--text-dim);">Status</span><span style="color:var(--green);">✓ Active</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--text-dim);">Issuance Fee</span><span style="color:var(--green);">Free</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--text-dim);">Usage</span><span>Online payments worldwide</span></div>
+    </div>
+    <button class="btn btn-primary" onclick="closeSheet('sh-card-virtual');toast('💳 Virtual card details copied!')">Copy Card Details</button>
+    <button class="btn btn-secondary" style="margin-top:8px;border:1px solid rgba(255,255,255,0.15);" onclick="closeSheet('sh-card-virtual')">Close</button>
+  </div>
+</div>
+
+<!-- ── PHYSICAL CARD SHEET ── -->
+<div class="modal-backdrop" id="sh-card-physical">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">🪪 Order Physical Card</div>
+    <div style="background:rgba(0,194,255,0.06);border:1px solid rgba(0,194,255,0.2);border-radius:12px;padding:14px;margin-bottom:16px;">
+      <div style="display:flex;gap:12px;margin-bottom:8px;"><span style="font-size:28px;">🪪</span><div><div style="font-size:14px;font-weight:700;">Spectra Physical Card</div><div style="font-size:11px;color:var(--text-dim);">Works at all ATMs & POS terminals</div></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;"><span style="color:var(--text-dim);">Delivery Time</span><span>5–7 business days</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;"><span style="color:var(--text-dim);">Delivery Fee</span><span style="color:var(--green);">Free</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;"><span style="color:var(--text-dim);">Annual Fee</span><span>$0 (first year)</span></div>
+      </div>
+    </div>
+    <div style="background:var(--surface);border-radius:12px;padding:14px;margin-bottom:16px;">
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:8px;">DELIVERY ADDRESS</div>
+      <div style="font-size:13px;color:var(--text);">Hassan A. · Dar es Salaam, Tanzania</div>
+      <div style="font-size:11px;color:var(--cyan);margin-top:4px;cursor:pointer;">Change address ›</div>
+    </div>
+    <button class="btn btn-primary" onclick="closeSheet('sh-card-physical');openSheet('sh-pin')">🪪 Order Physical Card</button>
+    <button class="btn btn-secondary" style="margin-top:8px;border:1px solid rgba(255,255,255,0.15);" onclick="closeSheet('sh-card-physical')">Cancel</button>
+  </div>
+</div>
+
+<!-- ── TRAVEL CARD SHEET ── -->
+<div class="modal-backdrop" id="sh-card-travel">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">🌐 Prepaid Travel Card</div>
+    <div style="background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2);border-radius:12px;padding:14px;margin-bottom:16px;">
+      <div style="display:flex;gap:12px;margin-bottom:10px;"><span style="font-size:28px;">🌐</span><div><div style="font-size:14px;font-weight:700;">Multi-Currency Travel Card</div><div style="font-size:11px;color:var(--text-dim);">Accepted in 150+ countries</div></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;"><span style="color:var(--text-dim);">Foreign Tx Fee</span><span style="color:var(--green);">0% — Always Free</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;"><span style="color:var(--text-dim);">Currencies</span><span>140+ supported</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;"><span style="color:var(--text-dim);">ATM Withdrawals</span><span>Free (2/month)</span></div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="closeSheet('sh-card-travel');openSheet('sh-pin')">🌐 Apply for Travel Card</button>
+    <button class="btn btn-secondary" style="margin-top:8px;border:1px solid rgba(255,255,255,0.15);" onclick="closeSheet('sh-card-travel')">Cancel</button>
+  </div>
+</div>
+
+<!-- ── CRYPTO CARD SHEET ── -->
+<div class="modal-backdrop" id="sh-card-crypto">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div style="text-align:center;padding:10px 0 20px;">
+      <div style="font-size:48px;margin-bottom:10px;">₿</div>
+      <div class="sheet-title" style="margin-bottom:6px;">Crypto Debit Card</div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:10px;">Spend BTC, ETH & USDT directly anywhere Visa is accepted.</div>
+      <div style="background:rgba(255,153,0,0.1);border:1px solid rgba(255,153,0,0.25);border-radius:12px;padding:12px 16px;margin-bottom:20px;">
+        <div style="font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:#FFD700;margin-bottom:4px;">COMING SOON</div>
+        <div style="font-size:12px;color:var(--text-dim);">Join the waitlist to be first to know when this launches.</div>
+      </div>
+      <button class="btn btn-primary" onclick="closeSheet('sh-card-crypto');toast('✅ Added to waitlist!')">🔔 Join Waitlist</button>
+      <button class="btn btn-secondary" style="margin-top:8px;border:1px solid rgba(255,255,255,0.15);" onclick="closeSheet('sh-card-crypto')">Maybe Later</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TRANSACTION DETAIL SHEET ── -->
+<div class="modal-backdrop" id="sh-tx-detail">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div id="tx-detail-content" style="text-align:center;padding-bottom:10px;">
+      <div style="font-size:44px;margin-bottom:10px;" id="tx-d-icon">📥</div>
+      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin-bottom:4px;" id="tx-d-amount">+$200</div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:20px;" id="tx-d-name">Received from Ahmed</div>
+      <div style="background:var(--surface);border-radius:12px;padding:14px;text-align:left;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+          <span style="color:var(--text-dim);">Date & Time</span><span id="tx-d-date">Today 09:14</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+          <span style="color:var(--text-dim);">Method</span><span id="tx-d-method">USDT</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+          <span style="color:var(--text-dim);">Status</span><span style="color:var(--green);">✓ Completed</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;">
+          <span style="color:var(--text-dim);">Reference</span><span style="font-family:'Space Mono',monospace;font-size:11px;">SP-2025-00847</span>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-secondary" style="border:1px solid rgba(255,255,255,0.15);" onclick="closeSheet('sh-tx-detail')">Close</button>
+  </div>
+</div>
+
+<!-- ── LOGOUT SHEET ── -->
+<div class="modal-backdrop" id="sh-logout">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="font-size:40px;margin-bottom:10px;">👋</div>
+      <div class="sheet-title" style="margin-bottom:6px;">Log Out?</div>
+      <div style="font-size:13px;color:var(--text-dim);line-height:1.5;">You will need to log in again to access your account.</div>
+    </div>
+    <button class="btn btn-danger" style="border:1px solid rgba(255,92,122,0.25);" onclick="closeSheet('sh-logout');toast('👋 Logged out successfully')">Log Out</button>
+    <button class="btn btn-secondary" style="margin-top:8px;border:1px solid rgba(255,255,255,0.15);" onclick="closeSheet('sh-logout')">Stay Logged In</button>
+  </div>
+</div>
+
+<!-- ── RATE ALERT SHEET ── -->
+<div class="modal-backdrop" id="sh-rate-alert">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">🔔 Set Rate Alert</div>
+    <div style="font-size:13px;color:var(--text-dim);margin-bottom:16px;">Get notified when USD/TZS reaches your target rate.</div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;">
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:6px;">Alert me when rate reaches</div>
+      <div style="display:flex;align-items:baseline;gap:6px;">
+        <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--cyan);">TZS</div>
+        <input style="background:transparent;border:none;outline:none;font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:#fff;width:120px;" type="number" value="2600" placeholder="0">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:16px;">
+      <div class="chip chip-dim" style="cursor:pointer;" onclick="toast('🔔 Alert set for 2,580')">2,580</div>
+      <div class="chip chip-dim" style="cursor:pointer;" onclick="toast('🔔 Alert set for 2,600')">2,600</div>
+      <div class="chip chip-dim" style="cursor:pointer;" onclick="toast('🔔 Alert set for 2,650')">2,650</div>
+    </div>
+    <button class="btn btn-primary" onclick="closeSheet('sh-rate-alert');toast('🔔 Rate alert set!')">Set Alert</button>
+    <button class="btn btn-secondary" style="margin-top:8px;border:1px solid rgba(255,255,255,0.15);" onclick="closeSheet('sh-rate-alert')">Cancel</button>
+  </div>
+</div>
+
+<!-- ── CALL SUPPORT SHEET ── -->
+<div class="modal-backdrop" id="sh-call-support">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="font-size:40px;margin-bottom:10px;">📞</div>
+      <div class="sheet-title" style="margin-bottom:4px;">Call Support</div>
+      <div style="font-size:22px;font-family:'Space Mono',monospace;font-weight:700;color:var(--cyan);margin:10px 0;">+255 800 000 111</div>
+      <div style="font-size:12px;color:var(--text-dim);">Available Mon–Sat · 8AM–8PM EAT · Free call</div>
+    </div>
+    <button class="btn btn-primary" onclick="closeSheet('sh-call-support');toast('📞 Opening dialler...')">📞 Call Now</button>
+    <button class="btn btn-secondary" style="margin-top:8px;border:1px solid rgba(255,255,255,0.15);" onclick="closeSheet('sh-call-support')">Cancel</button>
+  </div>
+</div>
+
+</div><!-- /#app -->
+
+<!-- ── TOAST ── -->
+<div id="toast-el"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// SPECTRA PAY v5 — Complete App Logic
+// Every button wired · Finance fully editable
+// NO CONTENT fallback for stub features
+// ═══════════════════════════════════════════
+
+// ── SERVICE WORKER ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller)
+            document.getElementById('update-banner').classList.add('show');
+        });
+      });
+    } catch(e) { console.warn('[SW]', e); }
+  });
+}
+function reloadSW() {
+  navigator.serviceWorker?.getRegistration().then(r => r?.waiting?.postMessage({type:'SKIP_WAITING'}));
+  location.reload();
+}
+
+// ── INSTALL PROMPT ──
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredInstall = e;
+  setTimeout(() => {
+    if (!localStorage.getItem('sp-dismissed'))
+      document.getElementById('install-banner').classList.add('visible');
+  }, 3000);
+});
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  const { outcome } = await deferredInstall.userChoice;
+  if (outcome === 'accepted') toast('✅ Spectra Pay installed!');
+  deferredInstall = null;
+  document.getElementById('install-banner').classList.remove('visible');
+});
+function dismissInstall() {
+  document.getElementById('install-banner').classList.remove('visible');
+  localStorage.setItem('sp-dismissed','1');
+}
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').classList.remove('visible');
+  toast('🎉 Spectra Pay installed!');
+});
+
+// ── OFFLINE ──
+window.addEventListener('online',  () => document.getElementById('offline-banner').classList.remove('show'));
+window.addEventListener('offline', () => document.getElementById('offline-banner').classList.add('show'));
+
+// ── SPLASH ──
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const s = document.getElementById('splash');
+    s.classList.add('hidden');
+    setTimeout(() => s.style.display='none', 500);
+  }, 1800);
+});
+
+// ── CLOCK ──
+function updateClock() {
+  const n = new Date();
+  document.getElementById('sb-clock').textContent =
+    String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0');
+}
+updateClock(); setInterval(updateClock, 30000);
+
+// ═══════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════
+let currentScreen = 'home';
+let navHistory = [];
+const TAB_SCREENS = ['home','wallet','finance','education','community'];
+
+function nav(id) {
+  if (currentScreen === id) return;
+  const from = document.getElementById('s-' + currentScreen);
+  const to   = document.getElementById('s-' + id);
+  if (!to) { noContent(id); return; }
+  from?.classList.remove('active');
+  from?.classList.add('exit-left');
+  to.classList.add('active');
+  navHistory.push(currentScreen);
+  currentScreen = id;
+  setTimeout(() => from?.classList.remove('exit-left'), 350);
+  document.querySelector('.bottom-nav').style.display = TAB_SCREENS.includes(id) ? 'flex' : 'none';
+  haptic('light');
+}
+
+function goBack() {
+  if (!navHistory.length) return;
+  const prev = navHistory.pop();
+  const from = document.getElementById('s-' + currentScreen);
+  const to   = document.getElementById('s-' + prev);
+  from?.classList.remove('active','exit-left');
+  to?.classList.remove('exit-left');
+  to?.classList.add('active');
+  currentScreen = prev;
+  document.querySelector('.bottom-nav').style.display = TAB_SCREENS.includes(prev) ? 'flex' : 'none';
+  haptic('light');
+}
+
+function tabNav(id) {
+  navHistory = [];
+  if (currentScreen === id) return;
+  document.getElementById('s-' + currentScreen)?.classList.remove('active','exit-left');
+  document.getElementById('s-' + id)?.classList.add('active');
+  currentScreen = id;
+  document.querySelector('.bottom-nav').style.display = 'flex';
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('nav-' + id);
+  btn?.classList.add('active');
+  rippleEl(btn);
+  haptic('light');
+}
+
+// ── NO CONTENT FALLBACK ──
+function noContent(label) {
+  document.getElementById('nc-title').textContent = label || 'Coming Soon';
+  openSheet('sh-nocontent');
+}
+
+// ── NO-CONTENT SHEETS (stub features open nocontent sheet) ──
+const NO_CONTENT_SHEETS = [
+  'sh-govt','sh-electricity','sh-water','sh-dstv','sh-tickets',
+  'sh-traffic','sh-insurance','sh-defi','sh-staking','sh-nft','sh-web3',
+  'sh-invoice','sh-analytics','sh-payroll','sh-bnpl','sh-agent',
+  'sh-notif-settings','sh-security-settings','sh-language','sh-currency-settings'
+];
+
+// ══════════════════════════════════
+// BOTTOM SHEETS
+// ══════════════════════════════════
+function openSheet(id) {
+  // For stub sheets: show NO CONTENT sheet instead
+  if (NO_CONTENT_SHEETS.includes(id)) {
+    const titleMap = {
+      'sh-govt':'Govt Payments','sh-electricity':'Electricity Bill',
+      'sh-water':'Water Bill','sh-dstv':'DStv / ZUKU','sh-tickets':'Buy Tickets',
+      'sh-traffic':'Traffic Fine','sh-insurance':'Insurance','sh-defi':'DeFi Yield',
+      'sh-staking':'Crypto Staking','sh-nft':'NFT Wallet','sh-web3':'Web3 Apps',
+      'sh-invoice':'Invoice','sh-analytics':'Business Analytics',
+      'sh-payroll':'Payroll','sh-bnpl':'Buy Now Pay Later','sh-agent':'Find Agent',
+      'sh-notif-settings':'Notification Settings',
+      'sh-security-settings':'Security & Biometrics',
+      'sh-language':'Language Settings','sh-currency-settings':'Currency Settings'
+    };
+    const icons = {
+      'sh-govt':'🏛️','sh-electricity':'💡','sh-water':'💧','sh-dstv':'📺',
+      'sh-tickets':'🎫','sh-traffic':'🚗','sh-insurance':'🏥','sh-defi':'⛓️',
+      'sh-staking':'🔒','sh-nft':'🎨','sh-web3':'🌐','sh-invoice':'🧾',
+      'sh-analytics':'📊','sh-payroll':'👥','sh-bnpl':'🤝','sh-agent':'📍',
+      'sh-notif-settings':'🔔','sh-security-settings':'🔐',
+      'sh-language':'🌍','sh-currency-settings':'💱'
+    };
+    document.getElementById('nc-icon').textContent = icons[id] || '🚧';
+    document.getElementById('nc-title').textContent = titleMap[id] || 'Coming Soon';
+    document.getElementById('sh-nocontent').classList.add('open');
+    haptic('medium');
+    return;
+  }
+  const el = document.getElementById(id);
+  if (!el) { noContent(id); return; }
+  el.classList.add('open');
+  haptic('light');
+}
+
+function closeSheet(id) {
+  document.getElementById(id)?.classList.remove('open');
+}
+
+// Close sheets on backdrop tap
+document.querySelectorAll('.modal-backdrop').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ── TRANSACTION DETAIL ──
+function showTx(icon, amount, name, date, method) {
+  document.getElementById('tx-d-icon').textContent = icon;
+  document.getElementById('tx-d-amount').textContent = amount;
+  document.getElementById('tx-d-name').textContent = name;
+  document.getElementById('tx-d-date').textContent = date;
+  document.getElementById('tx-d-method').textContent = method;
+  document.getElementById('tx-d-amount').style.color = amount.startsWith('+') ? 'var(--green)' : amount.startsWith('−') ? 'var(--red)' : 'var(--cyan)';
+  openSheet('sh-tx-detail');
+}
+
+// ══════════════════════════════════
+// FINANCE TABS
+// ══════════════════════════════════
+function finTab(btn, id) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#s-finance [id^="fin-"]').forEach(p => p.style.display = 'none');
+  document.getElementById('fin-' + id).style.display = 'block';
+  // Trigger calc for the newly shown tab
+  const calcs = {risk:calcRisk,returns:calcReturns,loan:calcLoan,budget:calcBudget,compound:calcCompound};
+  calcs[id]?.();
+}
+
+// ── fmt helpers ──
+const fmt = (n, dec=2) => isNaN(n) ? '0.00' : n.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+const pct = (n, dec=1) => isNaN(n) ? '0%' : n.toFixed(dec) + '%';
+const v   = id => parseFloat(document.getElementById(id)?.value) || 0;
+
+// ── RISK CALCULATOR ──
+function calcRisk() {
+  const size = v('r-size'), sl = v('r-sl'), tp = v('r-tp');
+  const loss  = (size * sl / 100);
+  const gain  = (size * tp / 100);
+  const rr    = sl > 0 ? (tp / sl) : 0;
+  const be    = sl > 0 ? (sl / (sl + tp)) * 100 : 0;
+  document.getElementById('r-out-loss').textContent  = '−$' + fmt(loss);
+  document.getElementById('r-out-gain').textContent  = '+$' + fmt(gain);
+  document.getElementById('r-out-rr').textContent    = '1 : ' + rr.toFixed(1);
+  document.getElementById('r-out-be').textContent    = pct(be);
+}
+
+// ── RETURNS CALCULATOR ──
+function calcReturns() {
+  const inv = v('ret-inv'), buy = v('ret-buy'), cur = v('ret-cur'), days = v('ret-days');
+  if (buy === 0) return;
+  const units   = inv / buy;
+  const curVal  = units * cur;
+  const pnl     = curVal - inv;
+  const roi     = (pnl / inv) * 100;
+  const ann     = days > 0 ? ((Math.pow(1 + roi/100, 365/days) - 1) * 100) : roi;
+  document.getElementById('ret-out-pnl').textContent  = (pnl >= 0 ? '+' : '') + '$' + fmt(Math.abs(pnl));
+  document.getElementById('ret-out-pnl').style.color  = pnl >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('ret-out-roi').textContent  = (roi >= 0 ? '+' : '') + pct(roi);
+  document.getElementById('ret-out-roi').style.color  = roi >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('ret-out-ann').textContent  = (ann >= 0 ? '+' : '') + pct(ann);
+  document.getElementById('ret-out-ann').style.color  = ann >= 0 ? 'var(--cyan)' : 'var(--red)';
+  document.getElementById('ret-out-val').textContent  = '$' + fmt(curVal);
+}
+
+// ── LOAN CALCULATOR ──
+function calcLoan() {
+  const P = v('ln-amount'), r = v('ln-rate') / 100 / 12, n = v('ln-term');
+  if (P === 0 || n === 0) return;
+  let monthly, totalInt;
+  const type = document.getElementById('ln-type')?.value;
+  if (type === 'flat') {
+    const totalInterest = P * (v('ln-rate')/100) * (n/12);
+    monthly = (P + totalInterest) / n;
+    totalInt = totalInterest;
+  } else {
+    // Reducing balance
+    if (r === 0) { monthly = P / n; totalInt = 0; }
+    else {
+      monthly  = P * (r * Math.pow(1+r,n)) / (Math.pow(1+r,n) - 1);
+      totalInt = (monthly * n) - P;
+    }
+  }
+  const total = P + totalInt;
+  document.getElementById('ln-out-monthly').textContent  = '$' + fmt(monthly);
+  document.getElementById('ln-out-interest').textContent = '$' + fmt(totalInt);
+  document.getElementById('ln-out-total').textContent    = '$' + fmt(total);
+  document.getElementById('ln-out-pct').textContent      = pct((totalInt/P)*100);
+}
+
+// ── BUDGET CALCULATOR ──
+function calcBudget() {
+  const income = v('bud-income'), fixed = v('bud-fixed'), varExp = v('bud-var'), other = v('bud-other');
+  const totalExp = fixed + varExp + other;
+  const savings  = income - totalExp;
+  const rate     = income > 0 ? (savings / income) * 100 : 0;
+  document.getElementById('bud-out-savings').textContent = (savings >= 0 ? '' : '−') + '$' + fmt(Math.abs(savings));
+  document.getElementById('bud-out-savings').style.color = savings >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('bud-out-rate').textContent    = pct(Math.max(rate, 0)) + (rate >= 50 ? ' 🎉' : rate >= 20 ? ' 👍' : '');
+  document.getElementById('bud-bar').style.width         = Math.min(Math.max(rate, 0), 100) + '%';
+  document.getElementById('bud-out-exp').textContent     = '$' + fmt(totalExp);
+  document.getElementById('bud-out-sav2').textContent    = (savings >= 0 ? '' : '−') + '$' + fmt(Math.abs(savings));
+  document.getElementById('bud-out-fixpct').textContent  = income > 0 ? pct((fixed/income)*100) : '0%';
+  document.getElementById('bud-out-varpct').textContent  = income > 0 ? pct((varExp/income)*100) : '0%';
+  const msg = rate >= 50 ? '🏆 Excellent! Top 5% of savers on Spectra Pay'
+            : rate >= 30 ? '👍 Great! Top 20% of savers on Spectra Pay'
+            : rate >= 10 ? '💡 Good start! Aim for 20%+ savings rate'
+            :              '⚠️ Expenses exceed income — review your budget';
+  document.getElementById('bud-out-msg').textContent = msg;
+}
+
+// ── COMPOUND CALCULATOR ──
+function calcCompound() {
+  const P = v('ci-principal'), r = v('ci-rate') / 100, t = v('ci-years');
+  const n = parseInt(document.getElementById('ci-freq')?.value || 12);
+  if (P === 0 || t === 0) return;
+  const FV      = P * Math.pow(1 + r/n, n*t);
+  const intEarn = FV - P;
+  const growth  = (intEarn / P) * 100;
+  const dbl     = r > 0 ? Math.log(2) / (n * Math.log(1 + r/n)) : 0;
+  document.getElementById('ci-out-fv').textContent     = '$' + fmt(FV);
+  document.getElementById('ci-out-int').textContent    = '$' + fmt(intEarn);
+  document.getElementById('ci-out-growth').textContent = '+' + pct(growth, 1);
+  document.getElementById('ci-out-dbl').textContent    = dbl > 0 ? '~' + dbl.toFixed(1) + ' yrs' : '—';
+  // Draw growth chart
+  const chart = document.getElementById('ci-chart');
+  if (!chart) return;
+  chart.innerHTML = '';
+  const steps = Math.min(t, 10);
+  const maxFV = P * Math.pow(1 + r/n, n*t);
+  for (let i = 1; i <= steps; i++) {
+    const yr  = Math.round(i * (t / steps));
+    const fvi = P * Math.pow(1 + r/n, n*yr);
+    const ht  = Math.round((fvi / maxFV) * 54);
+    const prH = Math.round((P   / maxFV) * 54);
+    const col = document.createElement('div');
+    col.style.cssText = `flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:1px;`;
+    col.innerHTML = `<div style="height:${Math.max(ht-prH,1)}px;background:var(--green);border-radius:3px 3px 0 0;opacity:0.85;"></div>
+                     <div style="height:${Math.min(prH,ht)}px;background:var(--cyan);border-radius:0;"></div>
+                     <div style="font-size:9px;color:var(--text-dim);text-align:center;margin-top:3px;">Y${yr}</div>`;
+    chart.appendChild(col);
+  }
+}
+
+// ── Run all calculators on load ──
+window.addEventListener('load', () => {
+  setTimeout(() => { calcRisk(); calcReturns(); calcLoan(); calcBudget(); calcCompound(); }, 200);
+});
+
+// ══════════════════════════════════
+// SEND MONEY KEYPAD
+// ══════════════════════════════════
+let amtStr = '0';
+function kp(k) {
+  if (k === 'del')      { amtStr = amtStr.length > 1 ? amtStr.slice(0,-1) : '0'; }
+  else if (k === '.' && amtStr.includes('.')) return;
+  else if (amtStr === '0' && k !== '.') amtStr = k;
+  else if ((amtStr.split('.')[1]?.length ?? 0) >= 2) return;
+  else amtStr += k;
+  const val = parseFloat(amtStr) || 0;
+  document.getElementById('amt-display').textContent = amtStr;
+  const tzs = Math.round(val * 2569.8).toLocaleString();
+  document.getElementById('amt-tzs').textContent = tzs;
+  document.getElementById('rec-gets').textContent = 'TZS ' + tzs;
+  haptic('light');
+}
+
+function pickRecipient(name, icon, sub) {
+  document.getElementById('rec-name').textContent = name;
+  document.getElementById('rec-sub').textContent  = sub + ' · M-Pesa';
+  document.getElementById('rec-icon').textContent = icon;
+  haptic('light');
+}
+
+// ── WITHDRAW METHOD ──
+function selMethod(el) {
+  document.querySelectorAll('.method-card').forEach(m => {
+    m.classList.remove('selected');
+    m.querySelector('.radio')?.classList.remove('on');
+  });
+  el.classList.add('selected');
+  el.querySelector('.radio')?.classList.add('on');
+  haptic('light');
+}
+
+// ── PIN ENTRY ──
+let pinVal = '';
+function pin(n) {
+  if (pinVal.length >= 4) return;
+  pinVal += n; updatePinDots(); haptic('light');
+  if (pinVal.length === 4) {
+    setTimeout(() => { closeSheet('sh-pin'); pinVal = ''; updatePinDots(); toast('✅ Transaction confirmed!'); }, 280);
+  }
+}
+function pinDel() { pinVal = pinVal.slice(0,-1); updatePinDots(); haptic('light'); }
+function updatePinDots() {
+  document.querySelectorAll('#pin-dots div').forEach((d,i) => {
+    d.style.background  = i < pinVal.length ? 'var(--cyan)' : 'transparent';
+    d.style.borderColor = i < pinVal.length ? 'var(--cyan)' : 'var(--border)';
+    d.style.transform   = i < pinVal.length ? 'scale(1.3)' : 'scale(1)';
+  });
+}
+
+// ── AI CHAT ──
+const aiBank = [
+  "Based on your portfolio, I recommend diversifying into ETH staking for passive income. Want me to walk you through it?",
+  "Your savings rate of 54.4% is exceptional! You're on track for your $50,000 goal by December 2026. 🎯",
+  "The current USD/TZS rate of 2,569.80 is at a 3-month high — excellent time to remit funds to Tanzania.",
+  "I've analyzed your spending. You could save $120/month by paying utilities through Spectra Pay.",
+  "USDT staking currently offers 12% APY — much higher than traditional savings rates in Tanzania.",
+  "Your BTC position is up 20% since entry. Consider taking 25% profit to lock in gains while holding long-term."
+];
+let aiIdx = 0;
+function sendMsg(text) {
+  const input = document.getElementById('chat-inp');
+  const msg   = text || input.value.trim();
+  if (!msg) return;
+  const area = document.getElementById('chat-area');
+  area.innerHTML += `<div class="msg-user"><div class="msg-label user-lbl">You</div><div class="bubble-user">${msg}</div></div>`;
+  input.value = '';
+  area.scrollTop = area.scrollHeight;
+  const typing = document.createElement('div');
+  typing.innerHTML = `<div class="msg-label ai-lbl">◈ Spectra AI</div><div class="bubble-ai"><span style="color:var(--text-dim);font-size:18px;">•••</span></div>`;
+  area.appendChild(typing);
+  area.scrollTop = area.scrollHeight;
+  setTimeout(() => {
+    typing.remove();
+    const resp = aiBank[aiIdx % aiBank.length]; aiIdx++;
+    area.innerHTML += `<div><div class="msg-label ai-lbl">◈ Spectra AI</div><div class="bubble-ai">${resp}</div></div>`;
+    area.scrollTop = area.scrollHeight;
+  }, 900);
+}
+
+// ── TOAST ──
+function toast(msg, dur = 2600) {
+  const el = document.getElementById('toast-el');
+  el.textContent = msg;
+  el.style.cssText = `position:fixed;bottom:calc(80px + var(--sab));left:50%;transform:translateX(-50%);background:rgba(14,32,48,0.97);border:1px solid rgba(0,194,255,0.2);border-radius:12px;padding:12px 22px;font-size:13px;color:var(--text);font-weight:600;opacity:1;transition:all 0.3s;white-space:nowrap;z-index:600;max-width:90vw;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,0.4);`;
+  setTimeout(() => { el.style.opacity='0'; setTimeout(() => el.style.cssText='', 400); }, dur);
+}
+
+// ── ANDROID BACK ──
+window.addEventListener('popstate', () => { if (navHistory.length) { goBack(); history.pushState(null,'','#'); }});
+history.pushState(null,'','#');
+window.addEventListener('hashchange', () => {
+  const map = {send:'send',rates:'rates',ai:'ai',cards:'cards',wallet:'wallet'};
+  const h = location.hash.replace('#','');
+  if (map[h]) nav(map[h]);
+});
+
+// ── HAPTIC ──
+function haptic(type='light') {
+  if (!('vibrate' in navigator)) return;
+  navigator.vibrate({light:[10],medium:[20],heavy:[30,10,30]}[type] || [10]);
+}
+
+// ── RIPPLE ──
+function rippleEl(el) {
+  if (!el) return;
+  const r = document.createElement('span');
+  r.className = 'ripple-effect';
+  const s = Math.max(el.offsetWidth, el.offsetHeight);
+  r.style.cssText = `width:${s}px;height:${s}px;left:${el.offsetWidth/2-s/2}px;top:${el.offsetHeight/2-s/2}px;`;
+  el.appendChild(r); setTimeout(() => r.remove(), 600);
+}
+
+// ── GLOBAL CLICK RIPPLE for all interactive elements ──
+document.addEventListener('click', e => {
+  const el = e.target.closest('.quick-btn,.key,.svc-btn,.ca-btn,.nav-item,.btn,.row-item,.tx-row,.course-card,.forum-card,.method-card,.chip,.rate-row,.card-type-item');
+  if (!el) return;
+  rippleEl(el); haptic('light');
+});
+
+// ── PREVENT ZOOM ──
+document.addEventListener('touchmove', e => { if (e.scale && e.scale !== 1) e.preventDefault(); }, {passive:false});
+
+// ═══════════════════════════════════════════
+// EDITABLE SECTIONS — Live update functions
+// ═══════════════════════════════════════════
+
+// Allow text input in all edit-val / fin-input fields (override user-select:none)
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.edit-val, .fin-input, .pill-inp, input[type=number], input[type=text]').forEach(inp => {
+    inp.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
+    inp.addEventListener('click',      e => e.stopPropagation());
+    inp.addEventListener('focus',      () => { document.body.style.userSelect = 'text'; inp.style.userSelect = 'text'; });
+    inp.addEventListener('blur',       () => { document.body.style.userSelect = 'none'; });
+  });
+});
+
+// ── SYNC balance across Home & Wallet ──
+function syncBalances(val) {
+  const v = parseFloat(val) || 0;
+  const home = document.getElementById('home-balance');
+  const wallet = document.getElementById('w-total');
+  if (home && home !== document.activeElement) home.value = v;
+  if (wallet && wallet !== document.activeElement) wallet.value = v;
+}
+
+// ── WALLET: update progress bars & donut from inputs ──
+function updateWalletBars() {
+  const usd   = parseFloat(document.getElementById('w-usd')?.value)  || 0;
+  const tzsRaw= parseFloat(document.getElementById('w-tzs')?.value)  || 0;
+  const kes   = parseFloat(document.getElementById('w-kes')?.value)  || 0;
+  const btcV  = parseFloat(document.getElementById('w-btc-val')?.value) || 0;
+  const ethV  = parseFloat(document.getElementById('w-eth-val')?.value) || 0;
+  const usdtV = parseFloat(document.getElementById('w-usdt-val')?.value)|| 0;
+  // Normalize TZS to USD (approx 2570)
+  const tzs = tzsRaw / 2570;
+  const kesUSD = kes / 130;
+  const total = usd + tzs + kesUSD + btcV + ethV + usdtV || 1;
+  const pcts = {usd: usd/total, tzs: tzs/total, btc: btcV/total, eth: (ethV+usdtV)/total};
+  const pct = n => Math.round(n * 100);
+  // Progress bars
+  const barW = w => Math.min(Math.round(w*100), 100) + '%';
+  document.getElementById('w-usd-bar') && (document.getElementById('w-usd-bar').style.width = barW(pcts.usd));
+  document.getElementById('w-tzs-bar') && (document.getElementById('w-tzs-bar').style.width = barW(pcts.tzs));
+  document.getElementById('w-kes-bar') && (document.getElementById('w-kes-bar').style.width = barW(kesUSD/total));
+  // Donut (138 circumference)
+  const C = 138;
+  let offset = 35;
+  const draw = (id, pctVal, prev) => {
+    const arc = Math.round(pctVal * C);
+    const el  = document.getElementById(id);
+    if (el) { el.setAttribute('stroke-dasharray', `${arc} ${C}`); el.setAttribute('stroke-dashoffset', -prev); }
+    return prev + arc;
+  };
+  let off = -35; // start offset compensated
+  const usdArc = Math.round(pcts.usd * C);
+  const tzsArc = Math.round(pcts.tzs * C);
+  const btcArc = Math.round(pcts.btc * C);
+  const ethArc = C - usdArc - tzsArc - btcArc;
+  document.getElementById('w-d-usd') && (() => {
+    const el = document.getElementById('w-d-usd');
+    el.setAttribute('stroke-dasharray', `${usdArc} ${C}`);
+    el.setAttribute('stroke-dashoffset', '35');
+  })();
+  document.getElementById('w-d-tzs') && (() => {
+    const el = document.getElementById('w-d-tzs');
+    el.setAttribute('stroke-dasharray', `${tzsArc} ${C}`);
+    el.setAttribute('stroke-dashoffset', -(usdArc - 35));
+  })();
+  document.getElementById('w-d-btc') && (() => {
+    const el = document.getElementById('w-d-btc');
+    el.setAttribute('stroke-dasharray', `${btcArc} ${C}`);
+    el.setAttribute('stroke-dashoffset', -(usdArc + tzsArc - 35));
+  })();
+  document.getElementById('w-d-eth') && (() => {
+    const el = document.getElementById('w-d-eth');
+    el.setAttribute('stroke-dasharray', `${Math.max(ethArc,0)} ${C}`);
+    el.setAttribute('stroke-dashoffset', -(usdArc + tzsArc + btcArc - 35));
+  })();
+  // Legend
+  if (document.getElementById('w-pct-usd')) {
+    document.getElementById('w-pct-usd').textContent = pct(pcts.usd) + '%';
+    document.getElementById('w-pct-tzs').textContent = pct(pcts.tzs) + '%';
+    document.getElementById('w-pct-btc').textContent = pct(pcts.btc) + '%';
+    document.getElementById('w-pct-eth').textContent = pct((ethV+usdtV)/total) + '%';
+  }
+  // Update total
+  const newTotal = usd + tzs + kesUSD + btcV + ethV + usdtV;
+  if (document.getElementById('w-total') && document.getElementById('w-total') !== document.activeElement)
+    document.getElementById('w-total').value = newTotal.toFixed(2);
+  if (document.getElementById('home-balance') && document.getElementById('home-balance') !== document.activeElement)
+    document.getElementById('home-balance').value = newTotal.toFixed(2);
+}
+
+// ── RATES: update savings text when rates change ──
+function updateRateSavings() {
+  const spectra = parseFloat(document.getElementById('rate-spectra')?.value) || 0;
+  const wu      = parseFloat(document.getElementById('rate-wu')?.value) || 1;
+  const diff    = spectra - wu;
+  const diffPct = ((wu - spectra) / wu * 100).toFixed(2);
+  const box     = document.getElementById('rate-savings-box');
+  const chip    = document.getElementById('rate-wu-diff');
+  if (box) {
+    if (diff > 0) {
+      box.textContent = `💚 Save TZS ${Math.abs(diff).toFixed(2)} per USD vs Western Union`;
+      box.style.color = 'var(--green)';
+    } else {
+      box.textContent = `⚠️ Western Union rate is better by TZS ${Math.abs(diff).toFixed(2)}`;
+      box.style.color = 'var(--red)';
+    }
+  }
+  if (chip) chip.textContent = `${diffPct > 0 ? '−' : '+'}${Math.abs(diffPct)}%`;
+}
+
+function setRatePair(pair) { toast('📊 Showing ' + pair + ' rates'); }
+
+// ── CARDS: update limit bar ──
+function updateCardLimit() {
+  const spent = parseFloat(document.getElementById('card-spent')?.value) || 0;
+  const limit = parseFloat(document.getElementById('card-limit')?.value) || 1;
+  const pct   = Math.min((spent / limit) * 100, 100);
+  const rem   = Math.max(100 - pct, 0);
+  const bar   = document.getElementById('card-limit-bar');
+  const msg   = document.getElementById('card-limit-msg');
+  if (bar) bar.style.width = pct.toFixed(1) + '%';
+  if (msg) {
+    if (rem >= 50) { msg.textContent = `✓ ${rem.toFixed(0)}% remaining`; msg.style.color = 'var(--green)'; }
+    else if (rem >= 20) { msg.textContent = `⚠️ ${rem.toFixed(0)}% remaining`; msg.style.color = '#FFD700'; }
+    else { msg.textContent = `🔴 Only ${rem.toFixed(0)}% remaining`; msg.style.color = 'var(--red)'; }
+  }
+}
+
+// ── WITHDRAW: update summary from amount input ──
+function updateWithdrawSummary() {
+  const amount  = parseFloat(document.getElementById('wd-amount')?.value) || 0;
+  const avail   = parseFloat(document.getElementById('wd-available')?.value) || 0;
+  const tzs     = Math.round(avail * 2569.8).toLocaleString();
+  const receive = Math.round(amount * 2569.8).toLocaleString();
+  if (document.getElementById('wd-avail-tzs'))  document.getElementById('wd-avail-tzs').textContent  = tzs;
+  if (document.getElementById('wd-sum-amount')) document.getElementById('wd-sum-amount').textContent = `$${amount.toFixed(2)}`;
+  if (document.getElementById('wd-sum-receive')) document.getElementById('wd-sum-receive').textContent = `TZS ${receive}`;
+  // Check if amount exceeds available
+  const fee = document.getElementById('wd-sum-fee');
+  if (fee) {
+    const method = document.querySelector('.method-card.selected');
+    if (method && method.querySelector('.method-icon')?.textContent === '🏦') {
+      fee.textContent = `0.5% ($${(amount*0.005).toFixed(2)})`;
+      fee.style.color = 'var(--text-dim)';
+    } else {
+      fee.textContent = 'FREE';
+      fee.style.color = 'var(--green)';
+    }
+  }
+}
+
+function setWdAmount(val) {
+  const inp = document.getElementById('wd-amount');
+  if (inp) { inp.value = val; updateWithdrawSummary(); }
+}
+function setWdMax() {
+  const avail = parseFloat(document.getElementById('wd-available')?.value) || 0;
+  const inp = document.getElementById('wd-amount');
+  if (inp) { inp.value = avail.toFixed(2); updateWithdrawSummary(); }
+}
+
+// ── Init all editable sections on load ──
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    updateWalletBars();
+    updateRateSavings();
+    updateCardLimit();
+    updateWithdrawSummary();
+  }, 300);
+});
+
+console.log('[Spectra Pay v6] ✓ ALL sections editable');
+</script>
+</body>
+</html>
